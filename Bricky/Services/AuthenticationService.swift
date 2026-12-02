@@ -72,6 +72,16 @@ final class AuthenticationService: NSObject, ObservableObject {
         UserDefaults.standard.removeObject(forKey: userIdKey)
         UserDefaults.standard.removeObject(forKey: displayNameKey)
     }
+
+    /// Clears every locally stored trace of the account after it has been
+    /// deleted server-side: the session plus the cached profile and feed.
+    func clearAccountData() {
+        signOut()
+        Task { @MainActor in
+            CloudKitCommunityService.shared.userProfile = nil
+            CloudKitCommunityService.shared.posts = []
+        }
+    }
 }
 
 // MARK: - ASAuthorizationControllerPresentationContextProviding

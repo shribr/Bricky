@@ -442,6 +442,79 @@ final class CloudKitCommunityService: ObservableObject {
         )
     }
 
+    // MARK: - Account Deletion
+
+    /// Permanently deletes everything the user has published to the public
+    /// database: their posts (and all comments on those posts), their comments
+    /// and likes elsewhere, follow relationships in both directions, and the
+    /// profile record. Required by App Review guideline 5.1.1(v).
+    ///
+    /// Posts, comments and the profile are essential: any failure there throws
+    /// so the caller never reports a deletion that did not happen. Likes and
+    /// follows are swept best-effort because they carry no user-visible content.
+    func deleteAllUserData(userId: String) async throws {
+        // Essential records. Order matters: comments on the user's own posts
+        // are removed before the posts themselves.
+        let ownPostIds = try await recordIDs(of: Self.postRecordType, field: "authorId", equals: userId)
+        for postId in ownPostIds {
+            let commentIds = try await recordIDs(
+                of: Self.commentRecordType, field: "postId", equals: postId.recordName)
+            try await deleteRecords(commentIds)
+        }
+        try await deleteRecords(ownPostIds)
+
+        let ownCommentIds = try await recordIDs(of: Self.commentRecordType, field: "authorId", equals: userId)
+        try await deleteRecords(ownCommentIds)
+
+        // Best-effort records (likes and follows; no user-visible content).
+        let sweeps: [(String, String)] = [
+            (Self.likeRecordType, "userId"),
+            (Self.followRecordType, "followerId"),
+            (Self.followRecordType, "followeeId")
+        ]
+        for (type, field) in sweeps {
+            if let ids = try? await recordIDs(of: type, field: field, equals: userId) {
+                try? await deleteRecords(ids)
+            }
+        }
+
+        // Profile last, so a failed run can be retried from the same state.
+        do {
+            try await publicDB.deleteRecord(withID: CKRecord.ID(recordName: "profile_\(userId)"))
+        } catch let error as CKError where error.code == .unknownItem {
+            // Already gone (e.g. the user never created a profile).
+        }
+
+        await MainActor.run {
+            self.userProfile = nil
+            self.posts.removeAll { $0.authorId == userId }
+        }
+    }
+
+    /// Pages through every record of `type` whose `field` equals `value`.
+    private func recordIDs(of type: String, field: String, equals value: String) async throws -> [CKRecord.ID] {
+        let query = CKQuery(recordType: type, predicate: NSPredicate(format: "%K == %@", field, value))
+        var ids: [CKRecord.ID] = []
+        var page = try await publicDB.records(matching: query, desiredKeys: [], resultsLimit: 200)
+        while true {
+            ids += page.matchResults.map { $0.0 }
+            guard let cursor = page.queryCursor else { break }
+            page = try await publicDB.records(continuingMatchFrom: cursor, desiredKeys: [], resultsLimit: 200)
+        }
+        return ids
+    }
+
+    private func deleteRecords(_ ids: [CKRecord.ID]) async throws {
+        for chunk in stride(from: 0, to: ids.count, by: 200).map({ Array(ids[$0..<min($0 + 200, ids.count)]) }) {
+            let (_, deleteResults) = try await publicDB.modifyRecords(saving: [], deleting: chunk)
+            for (_, result) in deleteResults {
+                do { try result.get() } catch let error as CKError where error.code == .unknownItem {
+                    continue
+                }
+            }
+        }
+    }
+
     // MARK: - Follows
 
     func toggleFollow(userId: String) async {
