@@ -13,6 +13,18 @@ final class ObjectRecognitionService: ObservableObject {
     private let processEveryNFrames = 5
     private let pipeline = BrickClassificationPipeline()
     private let catalog = LegoPartsCatalog.shared
+    /// Cloud part recognizer used per detected brick in Assisted mode.
+    private let partIdentifier: PartIdentifying
+    /// Whether the user's scanner mode allows cloud part identification.
+    private let assistedModeEnabled: () -> Bool
+
+    init(
+        partIdentifier: PartIdentifying = BrickognizeService.shared,
+        assistedModeEnabled: @escaping () -> Bool = { ScanSettings.shared.identificationMode == .assisted }
+    ) {
+        self.partIdentifier = partIdentifier
+        self.assistedModeEnabled = assistedModeEnabled
+    }
 
     struct DetectedObject: Identifiable {
         let id = UUID()
@@ -69,6 +81,8 @@ final class ObjectRecognitionService: ObservableObject {
         // arrays) so the background reranker never reads @Published state off-thread.
         let corrections = BrickCorrectionStore.shared.corrections
         let serverEntries = CorrectionIndexService.shared.entries
+        let assisted = assistedModeEnabled()
+        let identifier = partIdentifier
 
         pipeline.detectBricks(in: image) { [weak self] offlineDetections in
             guard let self else { return }
@@ -97,12 +111,25 @@ final class ObjectRecognitionService: ObservableObject {
                 )
             }
 
-            let elapsed = Date().timeIntervalSince(startTime)
-            DispatchQueue.main.async {
-                self.detectedObjects = objects
-                self.isProcessing = false
-                self.lastAnalysisTime = elapsed
-                completion(objects)
+            let finish: ([DetectedObject]) -> Void = { final in
+                let elapsed = Date().timeIntervalSince(startTime)
+                DispatchQueue.main.async {
+                    self.detectedObjects = final
+                    self.isProcessing = false
+                    self.lastAnalysisTime = elapsed
+                    completion(final)
+                }
+            }
+
+            // Assisted mode: ask the real part recognizer about each brick crop.
+            // Offline modes never leave the device.
+            guard assisted, !objects.isEmpty else {
+                finish(objects)
+                return
+            }
+            Task {
+                let refined = await AssistedBrickRefiner(identifier: identifier).refine(objects, in: image)
+                finish(refined)
             }
         }
     }
