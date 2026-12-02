@@ -70,3 +70,7 @@ date.
 ## 10. Contact
 
 support@bricky.app
+
+## Community Conduct and Moderation
+
+There is no tolerance for objectionable content or abusive users. You must agree to these terms before viewing or publishing community content. Posts and comments are screened automatically, and content that violates these terms cannot be published. You can report any post or comment and block any user from within the App. We review reports within 24 hours; violating content is removed and the user who posted it is ejected from the community.
