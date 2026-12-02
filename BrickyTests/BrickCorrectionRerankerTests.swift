@@ -58,7 +58,9 @@ final class BrickClassificationPipelineTests: XCTestCase {
             context.fill(CGRect(x: x + 3, y: 0, width: 22, height: CGFloat(size)))
         }
         if let yellowPlate {
-            context.setFillColor(UIColor.yellow.cgColor)
+            // LEGO Yellow (LDConfig #F2CD37). Pure sRGB #FFFF00 sits closer to
+            // LEGO Lime than LEGO Yellow in CIELAB, so it isn't a fair "yellow".
+            context.setFillColor(UIColor(red: 0xF2 / 255, green: 0xCD / 255, blue: 0x37 / 255, alpha: 1).cgColor)
             context.fill(yellowPlate)
         }
         return UIImage(cgImage: context.makeImage()!)

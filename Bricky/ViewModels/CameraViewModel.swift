@@ -276,11 +276,14 @@ final class CameraViewModel: ObservableObject {
             let useComposite = self.scanSettings.useCompositeMode
 
             for detected in detectedObjects {
-                let match = self.catalog.findBestMatch(
-                    category: detected.estimatedCategory,
-                    dimensions: detected.estimatedDimensions,
-                    color: detected.dominantColor
-                )
+                // Keep the part the recognizer already chose (e.g. a Brickognize
+                // ID in Assisted mode); only re-match when it isn't a catalog part.
+                let match = self.catalog.piece(byPartNumber: detected.partNumber)
+                    ?? self.catalog.findBestMatch(
+                        category: detected.estimatedCategory,
+                        dimensions: detected.estimatedDimensions,
+                        color: detected.dominantColor
+                    )
 
                 let piece = LegoPiece(
                     partNumber: match?.partNumber ?? detected.partNumber,
