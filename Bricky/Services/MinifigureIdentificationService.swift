@@ -430,15 +430,37 @@ final class MinifigureIdentificationService: ObservableObject {
 
         scanPhase = .embeddingRetrieval
         let clipAvailable = ClipEmbeddingService.shared.isAvailable
+
+        // Cut the figure out of its background and place it on white, like
+        // the catalog reference shots. Both CLIP and color evidence then see
+        // only the figure — no table, hands, or watermarks.
+        let isolation = await Task.detached(priority: .userInitiated) {
+            MinifigureSubjectIsolator.isolate(cgImage)
+        }.value
+        if let isolation {
+            logAppend("")
+            logAppend("▸ Subject isolation: \(isolation.method), coverage \(String(format: "%.2f", isolation.coverage))")
+        } else {
+            logAppend("")
+            logAppend("▸ Subject isolation: failed — using original photo")
+        }
+        let colorSource = isolation?.cutout ?? cgImage
+        let isolated = isolation != nil
+
         let evidence = await Task.detached(priority: .userInitiated) { [self] in
-            self.extractScanColorEvidence(from: cgImage)
+            self.extractScanColorEvidence(from: colorSource, alreadyIsolated: isolated)
         }.value
         let hatEvidence = await Task.detached(priority: .userInitiated) { [self] in
-            self.extractHatColorEvidence(from: cgImage)
+            self.extractHatColorEvidence(from: colorSource, alreadyIsolated: isolated)
         }.value
         let clipHits: [ClipEmbeddingIndex.Hit]
         if clipAvailable {
-            let crops = clipCandidateCrops(cgImage: cgImage)
+            // Only the Vision mask is precise enough to feed CLIP. The
+            // background-subtraction fallback (used where Vision's model is
+            // unavailable, e.g. the Simulator) scored worse than the raw photo
+            // on the held-out benchmark, so CLIP gets the original crops then.
+            let crops = isolation.flatMap { $0.method == "vision" ? [$0.image] : nil }
+                ?? clipCandidateCrops(cgImage: cgImage)
             // 240 (was 160) — wider pool gives near-twin variants
             // (e.g. Forestman fig-006868 vs. moustache reissue) a better
             // chance to surface when the catalog reference image quality
@@ -903,37 +925,16 @@ final class MinifigureIdentificationService: ObservableObject {
     /// ground-truth harness can run the same retrieval that production
     /// runs and report production-faithful CLIP rankings.
     nonisolated func clipCandidateCrops(cgImage: CGImage) -> [CGImage] {
-        let best = bestSubjectCrop(cgImage: cgImage)
-        var crops: [CGImage] = [best]
-
-        if let center = cropCenter(cgImage: cgImage, widthRatio: 0.72, heightRatio: 0.92) {
-            crops.append(center)
-        }
+        // The whole frame first: on the held-out real-photo benchmark it beat
+        // the saliency and tight-centre crops, which often clip the head or
+        // legs (CLIP then centre-crops again to a square).
+        let crops: [CGImage] = [cgImage]
 
         var seen = Set<String>()
         return crops.filter { crop in
             let key = "\(crop.width)x\(crop.height)"
             return seen.insert(key).inserted
         }
-    }
-
-    nonisolated private func cropCenter(
-        cgImage: CGImage,
-        widthRatio: CGFloat,
-        heightRatio: CGFloat
-    ) -> CGImage? {
-        let w = CGFloat(cgImage.width)
-        let h = CGFloat(cgImage.height)
-        let cropW = max(20, min(w, w * widthRatio))
-        let cropH = max(20, min(h, h * heightRatio))
-        let cropRect = CGRect(
-            x: (w - cropW) / 2,
-            y: (h - cropH) / 2,
-            width: cropW,
-            height: cropH
-        ).integral
-        guard cropRect.width > 10 && cropRect.height > 10 else { return nil }
-        return cgImage.cropping(to: cropRect)
     }
 
     // MARK: - Phase 1.5: DINOv2 Embedding Retrieval (Fallback)

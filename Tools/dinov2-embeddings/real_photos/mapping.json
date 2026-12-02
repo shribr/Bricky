@@ -8,7 +8,7 @@
       "jungle",
       "thunder"
     ],
-    "figure_id": "fig-000748",
+    "figure_id": "fig-000802",
     "figure_name": "Johnny Thunder, Printed Legs (Expedition)",
     "confident": true,
     "uncertain": false,
@@ -44,7 +44,12 @@
         "score": 7.0
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000748"
+    }
   },
   {
     "filename": "cas141_forestman_quiver_b.jpeg",
@@ -55,7 +60,7 @@
       "forestman",
       "quiver"
     ],
-    "figure_id": "fig-012979",
+    "figure_id": "fig-006868",
     "figure_name": "Forestman, Quiver, Thin Moustache",
     "confident": true,
     "uncertain": false,
@@ -91,7 +96,12 @@
         "score": 7.0
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-012979"
+    }
   },
   {
     "filename": "chef005_classic_chef_red_neckerchief.jpeg",
@@ -103,9 +113,9 @@
       "neckerchief",
       "red"
     ],
-    "figure_id": "fig-000073",
+    "figure_id": null,
     "figure_name": "Chef, Red Neckerchief, Light Bluish Gray Legs, Goatee Beard",
-    "confident": true,
+    "confident": false,
     "uncertain": false,
     "candidates": [
       {
@@ -138,7 +148,12 @@
         "theme": "City",
         "score": 9.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "ambiguous",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000073"
+    }
   },
   {
     "filename": "cop008_city_police_officer.jpeg",
@@ -149,9 +164,9 @@
       "officer",
       "police"
     ],
-    "figure_id": "fig-002090",
+    "figure_id": null,
     "figure_name": "Police Officer, Vibrant Yellow Police Vest, Orange Life Jacket, Nougat Hair",
-    "confident": true,
+    "confident": false,
     "uncertain": false,
     "candidates": [
       {
@@ -184,7 +199,13 @@
         "theme": "City",
         "score": 10.5
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-002090"
+    },
+    "bricklink_id": "cop013"
   },
   {
     "filename": "cty_worker_blue_overalls_knit_cap.jpeg",
@@ -197,7 +218,7 @@
       "overalls",
       "worker"
     ],
-    "figure_id": "fig-001067",
+    "figure_id": "fig-007249",
     "figure_name": "Construction Worker, Blue Overalls over Medium Blue Shirt, Blue Cap, Goatee Beard",
     "confident": true,
     "uncertain": false,
@@ -232,7 +253,12 @@
         "theme": "City",
         "score": 10.67
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-001067"
+    }
   },
   {
     "filename": "loc012_longtooth_body_with_iceklaw_ice_bear_mask.jpeg",
@@ -247,7 +273,7 @@
       "mask",
       "with"
     ],
-    "figure_id": "fig-005653",
+    "figure_id": "fig-005731",
     "figure_name": "Longtooth with Shoulder Armor",
     "confident": true,
     "uncertain": false,
@@ -283,7 +309,12 @@
         "score": 4.5
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005653"
+    }
   },
   {
     "filename": "loc012_longtooth_body_with_lion_mane.jpeg",
@@ -296,7 +327,7 @@
       "mane",
       "with"
     ],
-    "figure_id": "fig-005653",
+    "figure_id": "fig-005625",
     "figure_name": "Longtooth with Shoulder Armor",
     "confident": true,
     "uncertain": false,
@@ -332,7 +363,12 @@
         "score": 5.33
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005653"
+    }
   },
   {
     "filename": "loc012_longtooth_body_with_mottrot_mammoth_mask.jpeg",
@@ -346,9 +382,9 @@
       "mottrot",
       "with"
     ],
-    "figure_id": "fig-005653",
+    "figure_id": null,
     "figure_name": "Longtooth with Shoulder Armor",
-    "confident": true,
+    "confident": false,
     "uncertain": false,
     "candidates": [
       {
@@ -382,7 +418,12 @@
         "score": 4.86
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "unchecked",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005653"
+    }
   },
   {
     "filename": "loc012_longtooth_body_with_saber_tooth_tiger_mask.jpeg",
@@ -397,7 +438,7 @@
       "tooth",
       "with"
     ],
-    "figure_id": "fig-005722",
+    "figure_id": "fig-005690",
     "figure_name": "Saber-Tooth Tiger Warrior with Copper Plates on Jaw",
     "confident": true,
     "uncertain": false,
@@ -432,7 +473,12 @@
         "theme": "Town",
         "score": 4.5
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005722"
+    }
   },
   {
     "filename": "loc116_razar_fire_chi.jpeg",
@@ -443,7 +489,7 @@
       "loc116",
       "razar"
     ],
-    "figure_id": "fig-005691",
+    "figure_id": "fig-017244",
     "figure_name": "Razar with Shoulder Armor and Fire Chi",
     "confident": true,
     "uncertain": false,
@@ -478,7 +524,12 @@
         "theme": "Legends of Chima",
         "score": 7.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005691"
+    }
   },
   {
     "filename": "loc155_ice_bear_warrior.jpeg",
@@ -489,7 +540,7 @@
       "loc155",
       "warrior"
     ],
-    "figure_id": "fig-005728",
+    "figure_id": "fig-005727",
     "figure_name": "Ice Bear Warrior with White Legs",
     "confident": true,
     "uncertain": false,
@@ -524,7 +575,12 @@
         "theme": "Collectible Minifigures",
         "score": 3.5
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005728"
+    }
   },
   {
     "filename": "loc156_icepaw_ice_bear.jpeg",
@@ -535,7 +591,7 @@
       "icepaw",
       "loc156"
     ],
-    "figure_id": "fig-005710",
+    "figure_id": "fig-005727",
     "figure_name": "Icepaw",
     "confident": true,
     "uncertain": false,
@@ -571,7 +627,12 @@
         "score": 3.5
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-005710"
+    }
   },
   {
     "filename": "pi032_pirate_red_black_stripes.jpeg",
@@ -583,7 +644,7 @@
       "red",
       "stripes"
     ],
-    "figure_id": "fig-000297",
+    "figure_id": "fig-005098",
     "figure_name": "Pirate - Red/Black Stripes, Blue Legs, Blue Bandana",
     "confident": true,
     "uncertain": false,
@@ -618,7 +679,12 @@
         "theme": "Pirates",
         "score": 12.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000297"
+    }
   },
   {
     "filename": "pi048_imperial_guard_redcoat.jpeg",
@@ -629,9 +695,9 @@
       "pi048",
       "redcoat"
     ],
-    "figure_id": "fig-004757",
+    "figure_id": null,
     "figure_name": "Soldier (Imperial Guard) - Blue Epaulettes",
-    "confident": true,
+    "confident": false,
     "uncertain": false,
     "candidates": [
       {
@@ -665,7 +731,13 @@
         "score": 7.0
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-004757"
+    },
+    "bricklink_id": "pi062"
   },
   {
     "filename": "pi068_islander_king_kahuka.jpeg",
@@ -676,7 +748,7 @@
       "king",
       "pi068"
     ],
-    "figure_id": "fig-001092",
+    "figure_id": "fig-005501",
     "figure_name": "Islander - King Kahuka, Mask",
     "confident": true,
     "uncertain": false,
@@ -711,7 +783,12 @@
         "theme": "Castle",
         "score": 3.5
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-001092"
+    }
   },
   {
     "filename": "shell001_shell_gas_attendant.jpeg",
@@ -722,7 +799,7 @@
       "shell",
       "shell001"
     ],
-    "figure_id": "fig-000231",
+    "figure_id": "fig-000822",
     "figure_name": "Man, White Shirt with Shell Logo, Red Cap",
     "confident": true,
     "uncertain": false,
@@ -758,7 +835,13 @@
         "score": 3.5
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000231"
+    },
+    "bricklink_id": "shell012"
   },
   {
     "filename": "sp002_blacktron_two_astronaut.jpeg",
@@ -805,7 +888,13 @@
         "score": 3.5
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "confirmed",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000061"
+    },
+    "bricklink_id": "sp002"
   },
   {
     "filename": "sp015_futuron_red_astronaut.jpeg",
@@ -852,7 +941,13 @@
         "score": 7.0
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "confirmed",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-006946"
+    },
+    "bricklink_id": "sp015"
   },
   {
     "filename": "sp020_ice_planet_astronaut_male.jpeg",
@@ -900,7 +995,12 @@
         "score": 6.0
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "confirmed",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000113"
+    }
   },
   {
     "filename": "sp033_mtron_astronaut_a.jpeg",
@@ -947,7 +1047,13 @@
         "score": 3.5
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "confirmed",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000065"
+    },
+    "bricklink_id": "sp033"
   },
   {
     "filename": "sp033_mtron_astronaut_b.jpeg",
@@ -994,7 +1100,13 @@
         "score": 3.5
       }
     ],
-    "manual_review": "auto-filled by script; verify against photo"
+    "manual_review": "auto-filled by script; verify against photo",
+    "owner_review": {
+      "verdict": "confirmed",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000065"
+    },
+    "bricklink_id": "sp033"
   },
   {
     "filename": "sp036_space_police_one_officer.jpeg",
@@ -1006,9 +1118,9 @@
       "sp036",
       "space"
     ],
-    "figure_id": "fig-002238",
+    "figure_id": null,
     "figure_name": "Space Police III - Officer",
-    "confident": true,
+    "confident": false,
     "uncertain": false,
     "candidates": [
       {
@@ -1041,7 +1153,12 @@
         "theme": "Space",
         "score": 9.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "unchecked",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-002238"
+    }
   },
   {
     "filename": "sp098_space_police_three_officer.jpeg",
@@ -1053,7 +1170,7 @@
       "space",
       "three"
     ],
-    "figure_id": "fig-002238",
+    "figure_id": "fig-000030",
     "figure_name": "Space Police III - Officer",
     "confident": true,
     "uncertain": false,
@@ -1088,7 +1205,12 @@
         "theme": "Space",
         "score": 9.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-002238"
+    }
   },
   {
     "filename": "sw0201_clone_trooper_phase_one.jpeg",
@@ -1135,7 +1257,12 @@
         "theme": "Star Wars",
         "score": 9.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "confirmed",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-000058"
+    }
   },
   {
     "filename": "uncertain_cty_female_blue_floral_dress.jpeg",
@@ -1194,9 +1321,9 @@
       "sw",
       "trooper"
     ],
-    "figure_id": "fig-001887",
+    "figure_id": null,
     "figure_name": "Rebel Trooper in Hoth Uniform, White Hat, White Jacket, Moustache",
-    "confident": true,
+    "confident": false,
     "uncertain": true,
     "candidates": [
       {
@@ -1229,7 +1356,13 @@
         "theme": "Star Wars",
         "score": 9.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "corrected",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-001887"
+    },
+    "bricklink_id": "cty0495"
   },
   {
     "filename": "ww005_western_cavalry_soldier.jpeg",
@@ -1240,9 +1373,9 @@
       "western",
       "ww005"
     ],
-    "figure_id": "fig-004369",
+    "figure_id": null,
     "figure_name": "Cavalry Soldier - White Handkerchief",
-    "confident": true,
+    "confident": false,
     "uncertain": false,
     "candidates": [
       {
@@ -1275,6 +1408,11 @@
         "theme": "Western",
         "score": 7.0
       }
-    ]
+    ],
+    "owner_review": {
+      "verdict": "unchecked",
+      "date": "2026-12-02",
+      "previous_figure_id": "fig-004369"
+    }
   }
 ]

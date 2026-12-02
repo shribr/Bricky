@@ -149,7 +149,36 @@ final class MinifigureIdentificationServiceTests: XCTestCase {
 
     // MARK: - Evidence scanner core
 
+    func testEvidenceCoreDefaultKeepsClipTopMatchDespiteConflictingColor() {
+        // Default behaviour: color sampled from a real photo (often polluted by
+        // the table) must not delete or outrank CLIP's best match.
+        let greyLady = catalogFigure(
+            id: "fig-grey-lady", name: "The Grey Lady", theme: "Harry Potter",
+            torsoColor: "Light Blue", headColor: "White", legColor: "Gray")
+        let redSpaceman = catalogFigure(
+            id: "fig-red-space", name: "Classic Spaceman, Red", theme: "Classic Space",
+            torsoColor: "Red", torsoName: "Torso with Classic Space Logo", legColor: "White", year: 1979)
+        let evidence = MinifigureIdentificationService.ScanColorEvidence(
+            weights: [.red: 0.36, .white: 0.52, .yellow: 0.12],
+            dominantColors: [.white, .red, .yellow])
+        let ranked = MinifigureIdentificationService.shared.rankWithEvidenceCore(
+            allFigures: [greyLady, redSpaceman],
+            evidence: evidence,
+            clipHits: [
+                ClipEmbeddingIndex.Hit(figureId: greyLady.id, cosine: 0.79),
+                ClipEmbeddingIndex.Hit(figureId: redSpaceman.id, cosine: 0.70)
+            ])
+        XCTAssertEqual(ranked.first?.figure?.id, greyLady.id)
+        XCTAssertEqual(ranked.count, 2)
+        // Shown confidence never increases down the list.
+        XCTAssertGreaterThanOrEqual(ranked[0].confidence, ranked[1].confidence)
+    }
+
     func testEvidenceCoreVetoesNonRedClipHitWhenScanIsStrongRed() {
+        // Legacy color-override rules are off by default (see
+        // MinifigureScanTuning.colorCanOverrideClip); keep them covered.
+        MinifigureScanTuning.colorCanOverrideClip = true
+        defer { MinifigureScanTuning.colorCanOverrideClip = false }
         let greyLady = catalogFigure(
             id: "fig-grey-lady",
             name: "The Grey Lady",
@@ -186,6 +215,10 @@ final class MinifigureIdentificationServiceTests: XCTestCase {
     }
 
     func testEvidenceCoreCapsConfidenceWhenClipAndColorDisagree() {
+        // Legacy color-override rules are off by default (see
+        // MinifigureScanTuning.colorCanOverrideClip); keep them covered.
+        MinifigureScanTuning.colorCanOverrideClip = true
+        defer { MinifigureScanTuning.colorCanOverrideClip = false }
         let blackPilot = catalogFigure(
             id: "fig-black-pilot",
             name: "Pilot, Black Suit, Helmet",
@@ -294,6 +327,10 @@ final class MinifigureIdentificationServiceTests: XCTestCase {
     }
 
     func testEvidenceCoreEliminatesCandidatesMissingDominantGreen() {
+        // Legacy color-override rules are off by default (see
+        // MinifigureScanTuning.colorCanOverrideClip); keep them covered.
+        MinifigureScanTuning.colorCanOverrideClip = true
+        defer { MinifigureScanTuning.colorCanOverrideClip = false }
         let greenFigure = catalogFigure(
             id: "fig-green-subject",
             name: "Green Subject",
@@ -364,6 +401,10 @@ final class MinifigureIdentificationServiceTests: XCTestCase {
     }
 
     func testHatColorEvidencePromotesGreenHatForestmanOverBrownHatTwin() {
+        // Legacy color-override rules are off by default (see
+        // MinifigureScanTuning.colorCanOverrideClip); keep them covered.
+        MinifigureScanTuning.colorCanOverrideClip = true
+        defer { MinifigureScanTuning.colorCanOverrideClip = false }
         let brownHat = forestmanFigure(id: "fig-006867", hatColor: "Brown")
         let greenHat = forestmanFigure(id: "fig-006868", hatColor: "Green")
 
