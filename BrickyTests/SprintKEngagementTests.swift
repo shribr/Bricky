@@ -170,7 +170,11 @@ final class BuildPuzzleTests: XCTestCase {
         let project = makeSampleProject()
         var puzzle = BuildPuzzle(project: project, clues: ["A", "B"])
         XCTAssertTrue(puzzle.canRevealMore)
+        // All clues shown but the visual reveal grid isn't complete: still more to reveal.
         puzzle.revealedClues = 2
+        XCTAssertTrue(puzzle.canRevealMore)
+        // Clues and grid both exhausted: nothing left.
+        puzzle.revealedCellCount = puzzle.cellOrder.count
         XCTAssertFalse(puzzle.canRevealMore)
     }
 

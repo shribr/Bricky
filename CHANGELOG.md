@@ -140,6 +140,7 @@ is `CURRENT_PROJECT_VERSION`.
 
 ### Fixed
 
+- Stale `BuildPuzzle.canRevealMore` test updated for the visual reveal grid.
 - **Pile scanner no longer invents bricks on plain backgrounds.** A solid or
   textured backdrop (e.g. a black or ribbed-green scanning mat) used to be turned
   into dozens or hundreds of phantom pieces. The classifier now estimates the
