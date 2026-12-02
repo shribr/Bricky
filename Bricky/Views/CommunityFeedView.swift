@@ -14,6 +14,9 @@ struct CommunityFeedView: View {
     @State private var postPendingDelete: CommunityPost?
     /// Post to scroll to after switching to My Posts (from the profile screen).
     @State private var scrollTarget: CommunityPost.ID?
+    /// Post being reported, and user pending a block confirmation.
+    @State private var postToReport: CommunityPost?
+    @State private var userPendingBlock: CommunityPost?
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
@@ -24,6 +27,7 @@ struct CommunityFeedView: View {
         Group {
             if auth.isSignedIn {
                 signedInContent
+                    .requiresCommunityTerms()
             } else {
                 signInPrompt
             }
@@ -57,6 +61,7 @@ struct CommunityFeedView: View {
             NavigationStack {
                 ShareCreationView()
             }
+            .requiresCommunityTerms()
         }
         .sheet(isPresented: $showProfile) {
             NavigationStack {
@@ -70,6 +75,24 @@ struct CommunityFeedView: View {
             NavigationStack {
                 CommunityPostDetailView(post: post)
             }
+        }
+        .sheet(item: $postToReport) { post in
+            ReportContentSheet(contentType: "post", contentId: post.id, authorId: post.authorId)
+        }
+        .confirmationDialog(
+            "Block this user?",
+            isPresented: Binding(
+                get: { userPendingBlock != nil },
+                set: { if !$0 { userPendingBlock = nil } }),
+            titleVisibility: .visible,
+            presenting: userPendingBlock
+        ) { post in
+            Button("Block \(post.authorName)", role: .destructive) {
+                CommunitySafetyStore.shared.block(userId: post.authorId)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("You won't see their posts or comments anymore.")
         }
         .sheet(item: $postToEdit) { post in
             NavigationStack {
@@ -296,6 +319,17 @@ struct CommunityFeedView: View {
                                     postPendingDelete = post
                                 } label: {
                                     Label("Delete Post", systemImage: "trash")
+                                }
+                            } else {
+                                Button {
+                                    postToReport = post
+                                } label: {
+                                    Label("Report Post", systemImage: "flag")
+                                }
+                                Button(role: .destructive) {
+                                    userPendingBlock = post
+                                } label: {
+                                    Label("Block \(post.authorName)", systemImage: "hand.raised")
                                 }
                             }
                         }
@@ -529,6 +563,8 @@ struct CommunityPostDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showEdit = false
     @State private var showDeleteConfirmation = false
+    @State private var showReport = false
+    @State private var showBlockConfirmation = false
 
     private var isOwner: Bool {
         post.isOwned(by: auth.userIdentifier)
@@ -640,6 +676,23 @@ struct CommunityPostDetailView: View {
                 }
                 .padding(.top, 8)
 
+                if !isOwner {
+                    HStack(spacing: 12) {
+                        Button {
+                            showReport = true
+                        } label: {
+                            Label("Report", systemImage: "flag").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        Button(role: .destructive) {
+                            showBlockConfirmation = true
+                        } label: {
+                            Label("Block User", systemImage: "hand.raised").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+
                 // Owner actions — edit and delete the post.
                 if isOwner {
                     HStack(spacing: 12) {
@@ -677,6 +730,20 @@ struct CommunityPostDetailView: View {
             NavigationStack {
                 EditPostView(post: currentPost)
             }
+        }
+        .sheet(isPresented: $showReport) {
+            ReportContentSheet(contentType: "post", contentId: post.id, authorId: post.authorId) {
+                dismiss()
+            }
+        }
+        .confirmationDialog("Block this user?", isPresented: $showBlockConfirmation, titleVisibility: .visible) {
+            Button("Block \(post.authorName)", role: .destructive) {
+                CommunitySafetyStore.shared.block(userId: post.authorId)
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You won't see their posts or comments anymore.")
         }
         .confirmationDialog(
             "Delete this post?",

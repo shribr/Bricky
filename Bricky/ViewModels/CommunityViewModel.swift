@@ -34,7 +34,16 @@ final class CommunityViewModel: ObservableObject {
 
     var filteredPosts: [CommunityPost] {
         let service = CloudKitCommunityService.shared
-        var result = service.posts
+        let me = AuthenticationService.shared.userIdentifier
+        let safety = CommunitySafetyStore.shared
+        // Hide posts from blocked users, posts the user reported, and posts with
+        // objectionable text (never hide the user's own posts from them).
+        var result = service.posts.filter { post in
+            post.isOwned(by: me)
+                || safety.shouldShow(
+                    contentId: post.id, authorId: post.authorId,
+                    texts: [post.projectName, post.caption, post.authorName])
+        }
 
         // Apply filter
         switch selectedFilter {

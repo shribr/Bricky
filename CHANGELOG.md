@@ -49,6 +49,12 @@ is `CURRENT_PROJECT_VERSION`.
   toolbar toggle shows each set with its thumbnail plus theme/category and year
   (one record per row, list or tile).
 
+- **Community safety (App Review 1.2).** Community Guidelines must be accepted
+  before viewing or posting; posts, comments and profile text are screened by an
+  on-device objectionable-content filter (also applied to incoming content);
+  every post and comment can be reported (hidden immediately, filed as a
+  `ContentReport` record for 24-hour review) and its author blocked.
+
 ### Changed
 
 - **3D step-by-step instructions now match the model.** The build viewer renders
