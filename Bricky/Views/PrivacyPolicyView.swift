@@ -10,7 +10,7 @@ struct PrivacyPolicyView: View {
         var id: String { title }
     }
 
-    static let lastUpdated = "April 2026"
+    static let lastUpdated = L10n.privacyLastUpdated
 
     static let sections: [PolicySection] = [
         PolicySection(title: "Overview", body: "\(AppConfig.appName) is designed with your privacy in mind. We minimize data collection and process as much as possible on your device."),
@@ -18,17 +18,13 @@ struct PrivacyPolicyView: View {
             """
             \(AppConfig.appName) collects minimal data:
 
-            \u{2022} Camera images: Processed entirely on-device for brick scanning. Images never leave your device.
+            \u{2022} \(L10n.privacyCameraImages)
             \u{2022} Analytics events: If you opt in, we collect anonymous usage events (e.g., scans started, builds viewed) to improve the app. No personally identifiable information is included.
             \u{2022} Subscription status: Managed by Apple through StoreKit. We do not store payment information.
             \u{2022} iCloud data: If you enable iCloud Sync, your inventories and settings are stored in your personal iCloud account, not on our servers.
             """
         ),
-        PolicySection(title: "On-Device AI", body:
-            """
-            All brick and minifigure scanning uses on-device Core ML. Your images are processed locally and never transmitted to any server. No internet connection is required for scanning.
-            """
-        ),
+        PolicySection(title: L10n.privacyOnDeviceTitle, body: L10n.privacyOnDeviceBody),
         PolicySection(title: "Children's Privacy (COPPA)", body:
             """
             \(AppConfig.appName) does not require an account to use. We do not knowingly collect personal information from children under 13. The app is designed to be safe for all ages:
@@ -36,20 +32,21 @@ struct PrivacyPolicyView: View {
             \u{2022} No account creation required
             \u{2022} No social features that expose personal information
             \u{2022} No advertising or ad tracking
-            \u{2022} No third-party data sharing
+            \u{2022} \(L10n.privacyNoMarketingSharing)
             """
         ),
         PolicySection(title: "Data Storage", body:
             """
             All app data (inventories, scan history, favorites) is stored locally on your device. If you enable iCloud Sync, data is additionally stored in your personal Apple iCloud account.
 
-            We do not operate servers that store your personal data.
+            \(L10n.privacyNoPhotoServers)
             """
         ),
         PolicySection(title: "Third-Party Services", body:
             """
             \u{2022} Apple StoreKit: For subscription management
             \u{2022} Apple iCloud: For optional data sync (user-controlled)
+            \(L10n.privacyThirdPartyOnline)
 
             No advertising networks, social media SDKs, or third-party analytics services are included.
             """
@@ -57,6 +54,7 @@ struct PrivacyPolicyView: View {
         PolicySection(title: "Your Rights", body:
             """
             \u{2022} Opt out of analytics at any time in Settings
+            \u{2022} \(L10n.privacyKeepPhotosOnDevice)
             \u{2022} Delete all scan history in Settings
             \u{2022} Disable iCloud Sync at any time in Settings
             \u{2022} All local data can be removed by deleting the app

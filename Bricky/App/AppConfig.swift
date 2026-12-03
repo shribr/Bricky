@@ -218,13 +218,20 @@ enum AppConfig {
     /// Overridable at runtime via the `BRICKY_RECOGNITION_DEV_TOKEN` Info.plist
     /// value / environment. The baked secret must match the proxy's
     /// `DEV_BYPASS_TOKEN` app setting (see services/recognition-proxy/README).
+    ///
+    /// DEBUG builds only: Release builds have no developer override, so this
+    /// returns `nil` and the secret is not compiled into the App Store binary.
     static var aiRecognitionDevBypassToken: String? {
+        #if DEBUG
         if let raw = infoPlistString("BRICKY_RECOGNITION_DEV_TOKEN") ??
             ProcessInfo.processInfo.environment["BRICKY_RECOGNITION_DEV_TOKEN"],
            !raw.isEmpty {
             return raw
         }
         return "dev-override:8f3c2a9e7b14d05f96a1c3e8d2b47f60"
+        #else
+        return nil
+        #endif
     }
 
     private static func infoPlistString(_ key: String) -> String? {

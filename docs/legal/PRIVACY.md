@@ -10,9 +10,10 @@ This policy explains what is and isn't collected, and the choices you have.
 ## 1. Summary
 
 - No account or sign-up is required to use the App.
-- Brick and minifigure scanning runs entirely on-device with Core ML. Camera
-  images are processed locally and are not uploaded to us.
-- We do not operate servers that store your personal data.
+- Brick and minifigure scanning runs on-device with Core ML by default. Photos
+  leave your device only when you use a feature that needs online
+  identification (see section 3), and they are not linked to you.
+- We do not operate servers that store your personal data or your photos.
 - No advertising, no ad tracking, no third-party analytics SDKs.
 - Optional iCloud Sync stores your data in **your** personal Apple iCloud
   account, not ours.
@@ -23,8 +24,9 @@ This policy explains what is and isn't collected, and the choices you have.
 Bricky collects minimal data:
 
 - **Camera images** — Processed on-device for brick and minifigure scanning.
-  Images are not transmitted to us and are not retained except as scan history
-  you choose to keep on your device.
+  Images are not retained except as scan history you choose to keep on your
+  device. Some optional features send a photo off the device for identification
+  or 3D modeling; section 3 lists exactly which ones.
 - **Photo library images** — Only the images you explicitly choose to import are
   read, and only on-device.
 - **Location (optional)** — If you enable scan geo-tagging, approximate
@@ -38,11 +40,30 @@ Bricky collects minimal data:
 - **iCloud content (optional)** — If you enable iCloud Sync, inventories and
   settings are stored in your personal iCloud account.
 
-## 3. On-Device AI
+## 3. On-Device AI and Online Identification
 
-All brick and minifigure identification uses on-device Core ML models and
-pre-computed embeddings bundled with the App. Scanning works fully offline and
-your images never leave the device for core identification.
+Pile scanning and minifigure scanning use on-device Core ML models and
+pre-computed embeddings bundled with the App, and work fully offline. Photos
+leave your device only in these cases:
+
+- **Scan One Brick (Brickognize).** When you use Scan One Brick, the photo of
+  the single brick you capture is sent to Brickognize (brickognize.com), an
+  online LEGO® part recognizer, to identify it. This happens only when the
+  scanner is set to **Assisted** mode in Settings → Scanning; the default mode,
+  Offline First, never sends photos. Assisted mode also lets the minifigure
+  scanner send a cropped photo of the figure to Brickognize when the on-device
+  result is uncertain.
+- **Cloud AI 3D models (Pro, optional).** If you choose Cloud AI in
+  Settings → 3D Reconstruction, the photos of the build you are modeling are
+  sent through our cloud service to a third-party 3D-model provider to create
+  the model. Our service passes them through and does not keep them.
+
+These photos are sent without your name, account, email, or any device or
+advertising identifier, so they are not linked to you. Like any internet
+request, the receiving service sees your device's IP address. What Brickognize
+or the 3D-model provider keeps is governed by their own privacy policies. To
+keep every photo on your device, use Offline First or Strict Offline mode and
+the On-Device 3D option.
 
 ## 4. Community Features (Not Currently Offered)
 
@@ -67,6 +88,10 @@ iCloud account. We do not operate servers that store your personal data.
 
 - **Apple StoreKit** — In-app purchase processing.
 - **Apple iCloud / CloudKit** — Optional, user-controlled sync.
+- **Brickognize** — Online LEGO part and minifigure recognition, used only in
+  Assisted mode (see section 3).
+- **3D-model provider** — Cloud AI 3D models, used only when you choose Cloud AI
+  (see section 3).
 
 No advertising networks, social-media SDKs, or third-party analytics providers
 are integrated.
@@ -74,6 +99,9 @@ are integrated.
 ## 8. Your Choices
 
 - Opt out of analytics at any time in **Settings**.
+- Keep all photos on your device by choosing **Offline First** or **Strict
+  Offline** in **Settings → Scanning**, and **On-Device** in **Settings → 3D
+  Reconstruction**.
 - Delete scan history in **Settings**.
 - Disable iCloud Sync at any time in **Settings**.
 - Remove all local data by deleting the App; iCloud data can be managed in iOS

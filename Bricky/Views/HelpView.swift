@@ -258,7 +258,7 @@ struct FeatureTipInfo: Identifiable {
         FeatureTipInfo(icon: "icloud.fill", color: .cyan, title: "iCloud Sync",
                        detail: "Enable iCloud Sync in Settings to keep your inventories, sets, and storage bins in sync across all your devices."),
         FeatureTipInfo(icon: "wand.and.stars", color: Color.legoYellow, title: "On-Device AI",
-                       detail: "All scanning uses on-device Core ML for instant results with no internet needed. Your images never leave your device."),
+                       detail: L10n.helpOnDeviceAITip),
         FeatureTipInfo(icon: "square.grid.3x3.fill", color: .teal, title: "Detailed Scan Mode",
                        detail: "For large collections, use Detailed mode. It divides your view into segments and guides you through each one, ensuring no piece is missed. Great for sorting trays and bins."),
     ]

@@ -44,6 +44,44 @@ final class SprintGAppStoreTests: XCTestCase {
         }
     }
 
+    // MARK: - Developer Pro override is DEBUG-only (App Review 2.3.1 / 3.1.1)
+
+    func testResolveIsProIgnoresOverrideWhenNotAllowed() {
+        // Release rule: Pro comes only from StoreKit.
+        XCTAssertFalse(SubscriptionManager.resolveIsPro(storeKitIsPro: false, developerOverride: true, overrideAllowed: false))
+        XCTAssertTrue(SubscriptionManager.resolveIsPro(storeKitIsPro: true, developerOverride: false, overrideAllowed: false))
+        XCTAssertTrue(SubscriptionManager.resolveIsPro(storeKitIsPro: true, developerOverride: true, overrideAllowed: false))
+        // DEBUG rule: the override can grant Pro.
+        XCTAssertTrue(SubscriptionManager.resolveIsPro(storeKitIsPro: false, developerOverride: true, overrideAllowed: true))
+        XCTAssertFalse(SubscriptionManager.resolveIsPro(storeKitIsPro: false, developerOverride: false, overrideAllowed: true))
+    }
+
+    @MainActor
+    func testOverrideHasNoEffectWhenNotAllowed() async {
+        // A manager configured as a Release build would be.
+        let sub = SubscriptionManager(allowsDeveloperOverride: false)
+        XCTAssertFalse(sub.developerProOverride)
+        sub.developerProOverride = true
+        XCTAssertFalse(sub.developerProOverride, "Turning the override on must be reverted in Release")
+        XCTAssertFalse(sub.isPro, "The override must not grant Pro in Release")
+        XCTAssertFalse(sub.canUseAIRecognition)
+        XCTAssertEqual(sub.aiRecognitionsRemaining, 0)
+        let token = await sub.recognitionEntitlementToken()
+        XCTAssertFalse(token?.hasPrefix("dev-override:") ?? false, "No dev-bypass token in Release")
+    }
+
+    @MainActor
+    func testOverrideCompiledInOnlyForDebug() {
+        #if DEBUG
+        XCTAssertTrue(SubscriptionManager.developerOverrideCompiledIn)
+        #else
+        // Runs only when the suite is built in the Release configuration.
+        XCTAssertFalse(SubscriptionManager.developerOverrideCompiledIn)
+        XCTAssertNil(AppConfig.aiRecognitionDevBypassToken)
+        XCTAssertFalse(SubscriptionManager.shared.developerProOverride)
+        #endif
+    }
+
     @MainActor
     func testCanViewBuildFreeTier() {
         // Free tier user (isPro = false by default in test/simulator with no purchases)

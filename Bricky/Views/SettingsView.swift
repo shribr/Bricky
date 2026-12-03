@@ -24,11 +24,14 @@ struct SettingsView: View {
     @State private var minifigCacheBytes: Int64 = 0
     @State private var showClearMinifigCacheConfirmation = false
 
+    #if DEBUG
     /// Number of consecutive taps on the version row. 7 reveals the hidden
-    /// developer section. Resets after a brief idle window.
+    /// developer section. Resets after a brief idle window. DEBUG builds only:
+    /// the gesture, the section and the override are compiled out of Release.
     @State private var versionTapCount = 0
     @State private var versionTapResetTask: Task<Void, Never>?
     @State private var showDeveloperSection = false
+    #endif
 
     // Collapsible section expansion state — persisted across launches so users
     // don't have to re-expand their preferred sections every time.
@@ -501,7 +504,8 @@ struct SettingsView: View {
 
             // MARK: - About (merged into Data & About below)
 
-            // MARK: - Developer (hidden behind 7 taps on Version)
+            // MARK: - Developer (hidden behind 7 taps on Version; DEBUG only)
+            #if DEBUG
             if showDeveloperSection || subscription.developerProOverride {
                 Section {
                     Toggle(isOn: $subscription.developerProOverride) {
@@ -513,6 +517,7 @@ struct SettingsView: View {
                     Text("Pro Override grants Pro access without a real purchase, synced via iCloud to all your devices. Tap Version 7 times to hide this section again.")
                 }
             }
+            #endif
 
             // MARK: - iCloud Sync
             Section {
@@ -673,10 +678,12 @@ struct SettingsView: View {
                     Text("1.0.0")
                         .foregroundStyle(.secondary)
                 }
+                #if DEBUG
                 .contentShape(Rectangle())
                 .onTapGesture {
                     handleVersionTap()
                 }
+                #endif
                 HStack {
                     Text("AI Engine")
                     Spacer()
@@ -766,6 +773,7 @@ struct SettingsView: View {
         }
     }
 
+    #if DEBUG
     /// Reveal/hide the Developer section after 7 consecutive taps on Version.
     /// Taps must come within ~1.5s of each other; otherwise the counter resets.
     private func handleVersionTap() {
@@ -782,6 +790,7 @@ struct SettingsView: View {
             if !Task.isCancelled { versionTapCount = 0 }
         }
     }
+    #endif
 
     /// Read the current on-disk byte count for cached minifigure images.
     /// Performed off the main actor since it walks the cache directory.
