@@ -15,7 +15,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -28,17 +28,17 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs camera access to scan and identify your LEGO pieces.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>This app uses the microphone so you can describe a set out loud when forging a new brick model.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>This app transcribes your spoken description on-device to forge a new brick set from it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app tags your scans with where you found pieces so you can find them later — like 'at my friend's house.' Coordinates are stored only on your device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app uses the microphone so you can describe a set out loud when forging a new brick model.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs photo library access to import images of your LEGO pieces.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app transcribes your spoken description on-device to forge a new brick set from it.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
