@@ -113,7 +113,16 @@ struct ReplayOnboardingView: View {
 
     private var pages: [ReplayPage] { Self.pages }
 
-    static let pages: [ReplayPage] = [
+    static let pages: [ReplayPage] = allPages.map { page in
+        guard page.isCommunity, !AppConfig.communityEnabled else { return page }
+        return ReplayPage(icon: "puzzlepiece.fill", title: L10n.tourPuzzlesTitle,
+                          description: L10n.tourPuzzlesDescription,
+                          color: Color.legoOrange)
+    }
+
+    /// Every tour page, including the Community page that `pages` swaps out
+    /// while `AppConfig.communityEnabled` is off.
+    static let allPages: [ReplayPage] = [
         ReplayPage(icon: "camera.viewfinder", title: "Scan Your Bricks",
                    description: "Spread out your LEGO pieces and take a photo. \(AppConfig.appName) identifies every piece using on-device AI.",
                    color: Color.legoRed),
@@ -125,7 +134,7 @@ struct ReplayOnboardingView: View {
                    color: Color.legoGreen),
         ReplayPage(icon: "person.3.fill", title: "Join the Community",
                    description: "Share your builds, follow other builders, take daily challenges, and compete on puzzles.",
-                   color: Color.legoOrange),
+                   color: Color.legoOrange, isCommunity: true),
         ReplayPage(icon: "sparkles", title: "Powered by AI",
                    description: "All scanning runs on-device using Core ML for instant, private results.",
                    color: Color.legoYellow),
@@ -188,6 +197,8 @@ struct ReplayPage {
     let title: String
     let description: String
     let color: Color
+    /// True for pages about Community, hidden while it is switched off.
+    var isCommunity = false
 }
 
 // MARK: - Feature Tips List
@@ -217,8 +228,16 @@ struct FeatureTipInfo: Identifiable {
     let color: Color
     let title: String
     let detail: String
+    /// True for tips about Community, hidden while it is switched off.
+    var isCommunity = false
 
-    static let all: [FeatureTipInfo] = [
+    /// Tips shown in the app and in search. Community tips are left out
+    /// while `AppConfig.communityEnabled` is off.
+    static let all: [FeatureTipInfo] = allIncludingCommunity.filter {
+        AppConfig.communityEnabled || !$0.isCommunity
+    }
+
+    static let allIncludingCommunity: [FeatureTipInfo] = [
         FeatureTipInfo(icon: "camera.viewfinder", color: Color.legoRed, title: "Scanning Modes",
                        detail: "\(AppConfig.appName) offers two scanning modes. Regular mode continuously captures pieces as you move the camera. Detailed mode divides the view into a grid and guides you through each segment for thorough coverage. Switch between them in Settings."),
         FeatureTipInfo(icon: "cube.fill", color: Color.legoBlue, title: "Save Your Inventory",
@@ -226,13 +245,16 @@ struct FeatureTipInfo: Identifiable {
         FeatureTipInfo(icon: "hammer.fill", color: Color.legoGreen, title: "Build Suggestions",
                        detail: "View Results shows builds matched to your scanned pieces. The match percentage tells you how many required pieces you already own. Tap any build for step-by-step instructions."),
         FeatureTipInfo(icon: "person.3.fill", color: Color.legoOrange, title: "Community Features",
-                       detail: "Share your builds with the community, comment on others' creations, and follow builders whose work you enjoy. Sign in with Apple to participate."),
+                       detail: "Share your builds with the community, comment on others' creations, and follow builders whose work you enjoy. Sign in with Apple to participate.",
+                       isCommunity: true),
         FeatureTipInfo(icon: "puzzlepiece.fill", color: .purple, title: "Puzzles & Games",
                        detail: "Try Build Puzzles — guess a LEGO build from progressive clues. Check the daily challenge for a new build idea each day. Complete builds to maintain your streak!"),
         FeatureTipInfo(icon: "timer", color: .orange, title: "Timed Build Mode",
                        detail: "When viewing build instructions, tap \"Start Build Timer\" to race against the estimated time. The timer tracks your progress and celebrates when you finish."),
         FeatureTipInfo(icon: "flame.fill", color: Color.legoRed, title: "Build Streaks",
-                       detail: "Complete a daily challenge or timed build each day to maintain your streak. Your streak count appears on the Home screen and your profile."),
+                       detail: AppConfig.communityEnabled
+                           ? "Complete a daily challenge or timed build each day to maintain your streak. Your streak count appears on the Home screen and your profile."
+                           : "Complete a daily challenge or timed build each day to maintain your streak. Your streak count appears on the Home screen."),
         FeatureTipInfo(icon: "icloud.fill", color: .cyan, title: "iCloud Sync",
                        detail: "Enable iCloud Sync in Settings to keep your inventories, sets, and storage bins in sync across all your devices."),
         FeatureTipInfo(icon: "wand.and.stars", color: Color.legoYellow, title: "On-Device AI",
@@ -250,6 +272,8 @@ struct HelpSection: Identifiable {
     let icon: String
     let color: Color
     let items: [HelpItem]
+    /// True for the Community section, hidden while it is switched off.
+    var isCommunity = false
 }
 
 struct HelpItem: Identifiable {
@@ -259,7 +283,14 @@ struct HelpItem: Identifiable {
     let answer: String
 }
 
-let helpSections: [HelpSection] = [
+/// Help sections shown in the Help Center and in search. The Community section
+/// is left out while `AppConfig.communityEnabled` is off.
+let helpSections: [HelpSection] = allHelpSections.filter {
+    AppConfig.communityEnabled || !$0.isCommunity
+}
+
+/// Every help section, including Community.
+let allHelpSections: [HelpSection] = [
     HelpSection(
         title: "Scanning",
         icon: "camera.viewfinder",
@@ -331,7 +362,8 @@ let helpSections: [HelpSection] = [
             HelpItem(icon: "person.badge.plus",
                      question: "How do I follow a builder?",
                      answer: "Visit a builder's profile and tap the Follow button. Their new posts will appear in your feed. You can see your follower and following counts on your profile."),
-        ]
+        ],
+        isCommunity: true
     ),
     HelpSection(
         title: "Puzzles & Games",
@@ -346,7 +378,9 @@ let helpSections: [HelpSection] = [
                      answer: "A new build challenge appears every day on the Home screen. Complete it by building the suggested project — it uses common pieces you likely have. Completing challenges maintains your build streak."),
             HelpItem(icon: "flame.fill",
                      question: "How do streaks work?",
-                     answer: "Complete a daily challenge or timed build each day to maintain your streak. Your current streak count shows on the Home screen and your profile. Miss a day and it resets to zero!"),
+                     answer: AppConfig.communityEnabled
+                         ? "Complete a daily challenge or timed build each day to maintain your streak. Your current streak count shows on the Home screen and your profile. Miss a day and it resets to zero!"
+                         : "Complete a daily challenge or timed build each day to maintain your streak. Your current streak count shows on the Home screen. Miss a day and it resets to zero!"),
         ]
     ),
     HelpSection(
@@ -381,7 +415,9 @@ let helpSections: [HelpSection] = [
                      answer: "Enable iCloud Sync in Settings to keep inventories, set collection, and storage bins synchronized across all your Apple devices signed into the same iCloud account."),
             HelpItem(icon: "crown.fill",
                      question: "What does \(AppConfig.appName) Pro include?",
-                     answer: "Pro unlocks unlimited scans, all AI analysis modes, advanced export formats, 3D model viewing, and community features. You can also share Pro with your family via Family Sharing."),
+                     answer: AppConfig.communityEnabled
+                         ? "Pro unlocks unlimited scans, all AI analysis modes, advanced export formats, 3D model viewing, and community features. You can also share Pro with your family via Family Sharing."
+                         : "Pro unlocks unlimited scans, all AI analysis modes, advanced export formats, and 3D model viewing. You can also share Pro with your family via Family Sharing."),
             HelpItem(icon: "person.3.fill",
                      question: "How does Family Sharing work?",
                      answer: "If you subscribe to \(AppConfig.appName) Pro, your family members who are part of your Apple Family Sharing group automatically get Pro access too. Check Settings > Subscription to see Family Sharing status."),

@@ -1,6 +1,6 @@
 # Bricky
 
-An iOS app that uses AR, computer vision, and AI to scan and identify LEGO pieces in real-time, manage personal brick inventories, suggest builds based on available pieces, and share creations with a community of LEGO builders.
+An iOS app that uses AR, computer vision, and AI to scan and identify LEGO pieces in real-time, manage personal brick inventories, and suggest builds based on available pieces.
 
 ## Features
 
@@ -10,7 +10,7 @@ An iOS app that uses AR, computer vision, and AI to scan and identify LEGO piece
 - **Mosaic Studio** *(Bricky Pro)* — Turn any photo into a buildable single-layer LEGO mosaic; the backend returns an LDraw model, step-by-step instructions PDF, and a complete parts list you can share
 - **Minifigure Detection** — Identify and catalog LEGO minifigures by anatomical parts (head, torso, arms, legs, accessories) using Azure AI and CoreML
 - **Piece & Set Catalog** — Browse the LEGO piece catalog with set information; track owned sets and completion status
-- **Community Sharing** — Post builds with photos, captions, and difficulty ratings; like and comment on others' creations
+- **Community Sharing** *(hidden for now; `AppConfig.communityEnabled`)* — Post builds with photos, captions, and difficulty ratings; like and comment on others' creations
 - **Daily Challenges** — Daily build challenges with completion tracking and timing
 - **LiDAR Topographic Rendering** — 3D mesh visualization and pile geometry analysis on compatible devices
 - **Photo Scanning** — Scan static images as an alternative to live camera for inventory imports

@@ -1,6 +1,6 @@
 # Bricky — Privacy Policy
 
-**Last updated:** April 2026
+**Last updated:** December 2026
 
 Bricky ("the App", "we", "us") is a LEGO® companion app for iPhone and iPad. We
 built Bricky to be private by design: nearly everything happens on your device,
@@ -35,8 +35,8 @@ Bricky collects minimal data:
   names, emails, contacts, or precise location are included.
 - **Subscription / purchase status** — Managed by Apple via StoreKit. We receive
   only an entitlement (Pro or free); Apple processes all payment information.
-- **iCloud content (optional)** — If you enable iCloud Sync, inventories,
-  settings, and community content are stored in your personal iCloud account.
+- **iCloud content (optional)** — If you enable iCloud Sync, inventories and
+  settings are stored in your personal iCloud account.
 
 ## 3. On-Device AI
 
@@ -44,12 +44,12 @@ All brick and minifigure identification uses on-device Core ML models and
 pre-computed embeddings bundled with the App. Scanning works fully offline and
 your images never leave the device for core identification.
 
-## 4. Community Features
+## 4. Community Features (Not Currently Offered)
 
-If you use community features, content you choose to publish (e.g., posts,
-shared builds) is stored in Apple CloudKit under your iCloud identity. Only
-content you explicitly publish is shared. You can delete your community content
-at any time.
+The App does not currently offer community or social features. You cannot
+publish posts, builds, comments, profiles, or follows, and the App does not
+collect or publish any such content. If we offer community features in a future
+version, we will update this policy before they become available.
 
 ## 5. Children's Privacy (COPPA)
 
@@ -66,7 +66,7 @@ iCloud account. We do not operate servers that store your personal data.
 ## 7. Third-Party Services
 
 - **Apple StoreKit** — In-app purchase processing.
-- **Apple iCloud / CloudKit** — Optional, user-controlled sync and community.
+- **Apple iCloud / CloudKit** — Optional, user-controlled sync.
 
 No advertising networks, social-media SDKs, or third-party analytics providers
 are integrated.

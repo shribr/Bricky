@@ -108,7 +108,8 @@ struct HomeView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                if authService.isSignedIn {
+                // The profile is a Community profile; hidden with Community.
+                if AppConfig.communityEnabled && authService.isSignedIn {
                     Button {
                         showProfile = true
                     } label: {
@@ -551,38 +552,40 @@ struct HomeView: View {
             .accessibilityHint("Organize pieces by physical storage location")
             .tint(Color.primary)
 
-            NavigationLink(destination: CommunityFeedView()) {
-                HStack {
-                    ZStack {
-                        Circle()
-                            .fill(Color.legoRed.opacity(0.15))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "person.3.fill")
-                            .font(.title2)
-                            .foregroundStyle(Color.legoRed)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(AppFeature.community.title)
-                            .font(.headline)
-                        Text(AppFeature.community.subtitle)
-                            .font(.caption)
+            if AppFeature.community.isAvailable() {
+                NavigationLink(destination: CommunityFeedView()) {
+                    HStack {
+                        ZStack {
+                            Circle()
+                                .fill(Color.legoRed.opacity(0.15))
+                                .frame(width: 44, height: 44)
+                            Image(systemName: "person.3.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color.legoRed)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(AppFeature.community.title)
+                                .font(.headline)
+                            Text(AppFeature.community.subtitle)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
                             .foregroundStyle(.secondary)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(.secondary)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(.regularMaterial)
+                            .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+                    )
+                    .foregroundStyle(.primary)
                 }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(.regularMaterial)
-                        .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
-                )
-                .foregroundStyle(.primary)
+                .accessibilityLabel("Community")
+                .accessibilityHint("Share builds and discover creations from other builders")
+                .tint(Color.primary)
             }
-            .accessibilityLabel("Community")
-            .accessibilityHint("Share builds and discover creations from other builders")
-            .tint(Color.primary)
 
             NavigationLink(destination: PuzzleView()) {
                 HStack {

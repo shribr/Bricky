@@ -10,6 +10,17 @@ is `CURRENT_PROJECT_VERSION`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Community is hidden for now.** A new switch, `AppConfig.communityEnabled`
+  (off), removes every way into Community: the iPhone Feed tab, the iPad
+  sidebar entry, the Home card and profile button, the Settings Account
+  (Sign in with Apple) section, "Share to community" on builds, Community
+  search results, help articles, tips and the welcome-tour page. The app has no
+  report, block or moderation tools yet (App Store guideline 1.2). The code
+  stays so Community can be switched back on later. The privacy policy and
+  terms now say community features are not currently offered.
+
 ### Added
 
 - **Scan One Brick.** A new Scanner entry that identifies a single, centered

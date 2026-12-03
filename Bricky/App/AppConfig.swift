@@ -25,6 +25,20 @@ enum AppConfig {
     /// Full OAuth redirect URL.
     static let authRedirectURL = "\(urlScheme)://auth"
 
+    // MARK: - Feature Switches
+
+    /// Master switch for the Community feature (feed, posts, comments, likes,
+    /// follows and profiles backed by the public CloudKit database).
+    ///
+    /// Off because the app does not yet have report-post, block-user or
+    /// moderation tools, which App Store guideline 1.2 requires for
+    /// user-generated content. When off, every way into Community is removed:
+    /// the iPhone Feed tab, the iPad sidebar entry, the Home card, the Settings
+    /// sign-in section, search results, "Share to community", help, tips and
+    /// tour pages. The code stays so the feature can be switched back on once
+    /// those tools exist.
+    static let communityEnabled = false
+
     // MARK: - iCloud
 
     /// iCloud container identifier (must match entitlements).

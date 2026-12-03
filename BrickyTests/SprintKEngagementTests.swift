@@ -327,8 +327,8 @@ final class StreakTrackerTests: XCTestCase {
 final class SidebarTabGamesTests: XCTestCase {
 
     func testGamesTabExists() {
-        let allTabs = AdaptiveSplitView.SidebarTab.allCases
-        XCTAssertTrue(allTabs.map(\.rawValue).contains("Games"))
+        let visibleTabs = AdaptiveSplitView.SidebarTab.visibleCases()
+        XCTAssertTrue(visibleTabs.map(\.rawValue).contains("Games"))
     }
 
     func testGamesTabIcon() {
@@ -337,6 +337,9 @@ final class SidebarTabGamesTests: XCTestCase {
 
     func testSidebarTabCountIncludesGames() {
         XCTAssertEqual(AdaptiveSplitView.SidebarTab.allCases.count, 7)
+        // Community is hidden while AppConfig.communityEnabled is off.
+        XCTAssertEqual(AdaptiveSplitView.SidebarTab.visibleCases().count, 6)
+        XCTAssertTrue(AdaptiveSplitView.SidebarTab.visibleCases().contains(.games))
     }
 }
 

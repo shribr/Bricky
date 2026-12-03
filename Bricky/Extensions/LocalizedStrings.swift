@@ -465,3 +465,22 @@ extension L10n {
         )
     }
 }
+
+// MARK: - Community Switch Replacements
+
+/// Copy shown in place of Community surfaces while `AppConfig.communityEnabled`
+/// is off.
+extension L10n {
+    static let settingsScannerAccuracyHeader = String(
+        localized: "settings.scannerAccuracy.header",
+        defaultValue: "Scanner Accuracy"
+    )
+    static let tourPuzzlesTitle = String(
+        localized: "tour.puzzles.title",
+        defaultValue: "Play Puzzles & Challenges"
+    )
+    static let tourPuzzlesDescription = String(
+        localized: "tour.puzzles.description",
+        defaultValue: "Guess builds from clues, take the daily challenge, and keep your build streak going."
+    )
+}

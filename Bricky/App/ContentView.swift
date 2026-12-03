@@ -32,9 +32,9 @@ struct ContentView: View {
 
 // MARK: - iPhone Tab Bar
 
-/// Bottom tab strip for iPhone with four primary destinations:
-/// Home, Sets, Feed, and Games. Each tab owns its own `NavigationStack`
-/// so navigation state is preserved independently per tab.
+/// Bottom tab strip for iPhone: Home, Sets, Feed and Games. Feed appears only
+/// when `AppConfig.communityEnabled` is on. Each tab owns its own
+/// `NavigationStack` so navigation state is preserved independently per tab.
 struct MainTabView: View {
     /// Navigation path for the Home tab. Bound from `ContentView` so a
     /// finishing scan flow can pop the Home stack back to its root.
@@ -65,6 +65,12 @@ struct MainTabView: View {
             case .games: return "puzzlepiece.fill"
             }
         }
+
+        /// Tabs shown in the tab bar. Feed (Community) is removed entirely
+        /// when the Community switch is off.
+        static func visibleTabs(communityEnabled: Bool = AppConfig.communityEnabled) -> [Tab] {
+            allCases.filter { $0 != .feed || communityEnabled }
+        }
     }
 
     var body: some View {
@@ -81,11 +87,13 @@ struct MainTabView: View {
             .tabItem { Label(Tab.sets.title, systemImage: Tab.sets.icon) }
             .tag(Tab.sets)
 
-            NavigationStack {
-                CommunityFeedView()
+            if Tab.visibleTabs().contains(.feed) {
+                NavigationStack {
+                    CommunityFeedView()
+                }
+                .tabItem { Label(Tab.feed.title, systemImage: Tab.feed.icon) }
+                .tag(Tab.feed)
             }
-            .tabItem { Label(Tab.feed.title, systemImage: Tab.feed.icon) }
-            .tag(Tab.feed)
 
             NavigationStack {
                 PuzzleView()
@@ -136,11 +144,17 @@ struct AdaptiveSplitView: View {
             case .settings: return "gearshape"
             }
         }
+
+        /// Sidebar entries shown on iPad. Community is removed entirely when
+        /// the Community switch is off.
+        static func visibleCases(communityEnabled: Bool = AppConfig.communityEnabled) -> [SidebarTab] {
+            allCases.filter { $0 != .community || communityEnabled }
+        }
     }
 
     var body: some View {
         NavigationSplitView {
-            List(SidebarTab.allCases, selection: $selectedTab) { tab in
+            List(SidebarTab.visibleCases(), selection: $selectedTab) { tab in
                 Label(tab.rawValue, systemImage: tab.icon)
                     .tag(tab)
             }
@@ -174,7 +188,11 @@ struct AdaptiveSplitView: View {
                         )
                     }
                 case .community:
-                    CommunityFeedView()
+                    if AppConfig.communityEnabled {
+                        CommunityFeedView()
+                    } else {
+                        HomeView()
+                    }
                 case .games:
                     PuzzleView()
                 case .settings:

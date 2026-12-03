@@ -229,8 +229,8 @@ struct SettingsView: View {
 
                 Divider()
 
-                // Community accuracy (strict opt-in, no photos)
-                Text("Community")
+                // Crowdsourced scanner accuracy (strict opt-in, no photos)
+                Text(L10n.settingsScannerAccuracyHeader)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Toggle("Help Improve Bricky for Everyone", isOn: $scanSettings.shareCorrectionsEnabled)
@@ -334,49 +334,53 @@ struct SettingsView: View {
             .id(SettingsAnchor.scanning)
 
             // MARK: - Account
-            Section {
-                DisclosureGroup(isExpanded: $expandedAccount) {
-                if communityAuth.isSignedIn {
-                    HStack {
-                        Label("Signed In", systemImage: "checkmark.circle.fill")
-                        Spacer()
-                        Text(communityAuth.displayName ?? "Builder")
-                            .foregroundStyle(.secondary)
-                    }
-                    NavigationLink {
-                        CommunityFeedView()
-                    } label: {
-                        Label("Community", systemImage: "person.3.fill")
-                    }
-                    Button(role: .destructive) {
-                        communityAuth.signOut()
-                    } label: {
-                        Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                    }
-                } else {
-                    Button {
-                        communityAuth.signIn()
-                    } label: {
+            // Sign in with Apple exists only for Community, so the whole
+            // section is hidden while Community is switched off.
+            if AppConfig.communityEnabled {
+                Section {
+                    DisclosureGroup(isExpanded: $expandedAccount) {
+                    if communityAuth.isSignedIn {
                         HStack {
-                            Label("Sign In with Apple", systemImage: "apple.logo")
+                            Label("Signed In", systemImage: "checkmark.circle.fill")
                             Spacer()
-                            if communityAuth.isLoading {
-                                ProgressView()
+                            Text(communityAuth.displayName ?? "Builder")
+                                .foregroundStyle(.secondary)
+                        }
+                        NavigationLink {
+                            CommunityFeedView()
+                        } label: {
+                            Label("Community", systemImage: "person.3.fill")
+                        }
+                        Button(role: .destructive) {
+                            communityAuth.signOut()
+                        } label: {
+                            Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                        }
+                    } else {
+                        Button {
+                            communityAuth.signIn()
+                        } label: {
+                            HStack {
+                                Label("Sign In with Apple", systemImage: "apple.logo")
+                                Spacer()
+                                if communityAuth.isLoading {
+                                    ProgressView()
+                                }
                             }
                         }
+                        .disabled(communityAuth.isLoading)
                     }
-                    .disabled(communityAuth.isLoading)
+                    if let error = communityAuth.authError {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                    } label: {
+                        Label("Account", systemImage: "person.crop.circle.fill")
+                    }
                 }
-                if let error = communityAuth.authError {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
-                } label: {
-                    Label("Account", systemImage: "person.crop.circle.fill")
-                }
+                .id(SettingsAnchor.account)
             }
-            .id(SettingsAnchor.account)
 
             // MARK: - Subscription
             Section {
