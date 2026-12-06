@@ -12,6 +12,19 @@ struct ContentView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        if CommandLine.arguments.contains("--show-paywall") {
+            PaywallView()
+        } else {
+            mainBody
+        }
+        #else
+        mainBody
+        #endif
+    }
+
+    @ViewBuilder
+    private var mainBody: some View {
         if hasCompletedOnboarding {
             if isPad {
                 iPadLayout
