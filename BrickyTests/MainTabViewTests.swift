@@ -2,8 +2,8 @@ import XCTest
 @testable import Bricky
 
 /// Tests for the iPhone bottom tab strip (`MainTabView.Tab`), verifying the
-/// four primary destinations — Home, Sets, Feed, and Games — their order,
-/// titles, icons, and identity.
+/// destinations — Home, Sets, Feed, and Games — their order, titles, icons,
+/// and identity. Feed is hidden while `AppConfig.communityEnabled` is off.
 @MainActor
 final class MainTabViewTests: XCTestCase {
 
@@ -12,6 +12,10 @@ final class MainTabViewTests: XCTestCase {
         XCTAssertEqual(allTabs.count, 4, "Bottom tab strip should have 4 tabs")
         XCTAssertEqual(allTabs, [.home, .sets, .feed, .games],
                        "Tabs should be ordered Home, Sets, Feed, Games")
+    }
+
+    func testVisibleTabsHideFeedWhileCommunityIsOff() {
+        XCTAssertEqual(MainTabView.Tab.visibleTabs(), [.home, .sets, .games])
     }
 
     func testTabTitles() {

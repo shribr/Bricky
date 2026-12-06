@@ -465,3 +465,70 @@ extension L10n {
         )
     }
 }
+
+// MARK: - Community Switch Replacements
+
+/// Copy shown in place of Community surfaces while `AppConfig.communityEnabled`
+/// is off.
+extension L10n {
+    static let settingsScannerAccuracyHeader = String(
+        localized: "settings.scannerAccuracy.header",
+        defaultValue: "Scanner Accuracy"
+    )
+    static let tourPuzzlesTitle = String(
+        localized: "tour.puzzles.title",
+        defaultValue: "Play Puzzles & Challenges"
+    )
+    static let tourPuzzlesDescription = String(
+        localized: "tour.puzzles.description",
+        defaultValue: "Guess builds from clues, take the daily challenge, and keep your build streak going."
+    )
+
+    // MARK: - Privacy Policy (photos sent off the device)
+    static let privacyLastUpdated = String(
+        localized: "privacy.lastUpdated",
+        defaultValue: "December 2026"
+    )
+    static let privacyCameraImages = String(
+        localized: "privacy.cameraImages",
+        defaultValue: "Camera images: Processed on-device for scanning and kept only as scan history you choose to keep. Photos leave your device only for the optional online features described under \"On-Device AI and Online Identification\"."
+    )
+    static let privacyOnDeviceTitle = String(
+        localized: "privacy.onDevice.title",
+        defaultValue: "On-Device AI and Online Identification"
+    )
+    static let privacyOnDeviceBody = String(
+        localized: "privacy.onDevice.body",
+        defaultValue: """
+        Pile scanning and minifigure scanning use on-device Core ML and work without an internet connection. Photos leave your device only in these cases:
+
+        \u{2022} Scan One Brick: the photo of the single brick you capture is sent to Brickognize (brickognize.com), an online LEGO part recognizer, to identify it. This happens only in Assisted mode (Settings > Scanning). The default mode, Offline First, never sends photos. Assisted mode also lets the minifigure scanner send a cropped photo of the figure to Brickognize when the on-device result is uncertain.
+        \u{2022} Cloud AI 3D models (Pro, optional): if you choose Cloud AI in Settings > 3D Reconstruction, the photos of the build you are modeling are sent through our cloud service to a third-party 3D-model provider to create the model. Our service passes them through and does not keep them.
+
+        These photos are sent without your name, account, email, or any device or advertising identifier, so they are not linked to you. Like any internet request, the receiving service sees your device's IP address. What Brickognize or the 3D-model provider keeps is governed by their own privacy policies.
+        """
+    )
+    static let privacyNoMarketingSharing = String(
+        localized: "privacy.noMarketingSharing",
+        defaultValue: "No data shared with third parties for marketing"
+    )
+    static let privacyNoPhotoServers = String(
+        localized: "privacy.noPhotoServers",
+        defaultValue: "We do not operate servers that store your personal data or your photos."
+    )
+    static let privacyThirdPartyOnline = String(
+        localized: "privacy.thirdPartyOnline",
+        defaultValue: """
+        \u{2022} Brickognize: Online part and minifigure recognition (Assisted mode only)
+        \u{2022} 3D-model provider: Cloud AI 3D models (only when you choose Cloud AI)
+        """
+    )
+    static let privacyKeepPhotosOnDevice = String(
+        localized: "privacy.keepPhotosOnDevice",
+        defaultValue: "Keep all photos on your device by choosing Offline First or Strict Offline in Settings > Scanning and On-Device in Settings > 3D Reconstruction"
+    )
+    static let helpOnDeviceAITip = String(
+        localized: "help.tip.onDeviceAI",
+        defaultValue: "Scanning uses on-device Core ML for instant results with no internet needed. Photos leave your device only if you turn on Assisted mode (Scan One Brick uses Brickognize) or choose Cloud AI 3D models."
+    )
+}

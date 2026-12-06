@@ -1,6 +1,6 @@
 # Bricky — Terms of Use (EULA)
 
-**Last updated:** April 2026
+**Last updated:** December 2026
 
 These Terms of Use ("Terms") govern your use of the Bricky app ("the App"). By
 downloading or using the App, you agree to these Terms. If you do not agree, do
@@ -26,15 +26,15 @@ Apple per App Store policy.
 ## 3. Acceptable Use
 
 You agree not to use the App to: violate any law; infringe intellectual property;
-upload unlawful, harmful, or offensive content via community features; or
-disrupt the App or other users. We may remove community content or restrict
-access that violates these Terms.
+or disrupt the App or its services. We may restrict access that violates these
+Terms.
 
 ## 4. User Content
 
-You retain ownership of content you create or publish. By publishing community
-content you grant other users a license to view it within the App. You are
-responsible for content you publish and confirm you have the right to share it.
+You retain ownership of content you create in the App, such as inventories,
+notes, and saved builds. The App does not currently offer a way to publish
+content to other users. If you share something outside the App (for example,
+through the iOS share sheet), you are responsible for what you share.
 
 ## 5. Intellectual Property
 

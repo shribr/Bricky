@@ -138,6 +138,17 @@ enum AppFeature: String, CaseIterable, Identifiable {
         case .colorCalibration: return ["color", "lighting", "calibrate", "white balance"]
         }
     }
+
+    /// Whether this feature can be reached in the current build. Community is
+    /// unavailable while `AppConfig.communityEnabled` is off.
+    func isAvailable(communityEnabled: Bool = AppConfig.communityEnabled) -> Bool {
+        self != .community || communityEnabled
+    }
+
+    /// Features that search and Home may link to.
+    static func availableCases(communityEnabled: Bool = AppConfig.communityEnabled) -> [AppFeature] {
+        allCases.filter { $0.isAvailable(communityEnabled: communityEnabled) }
+    }
 }
 
 enum AppTutorial: Hashable {
@@ -535,7 +546,7 @@ final class AppSearchService {
     }
 
     private static func featureEntries() -> [AppSearchEntry] {
-        var entries = AppFeature.allCases.map { feature in
+        var entries = AppFeature.availableCases().map { feature in
             AppSearchEntry(
                 id: "feature.\(feature.rawValue)",
                 category: .feature,
@@ -611,7 +622,7 @@ final class AppSearchService {
                     ["3D", "set forge", "mesh", "cloud", "on-device"]),
             setting(.scanning, "Help Improve \(AppConfig.appName) for Everyone",
                     "Shares anonymized brick corrections (no photos — just an on-device fingerprint and the label) so the scanner gets more accurate for all users. Turn off anytime.",
-                    ["community", "corrections", "privacy", "share"]),
+                    ["crowdsourced", "corrections", "privacy", "accuracy"]),
             setting(.scanning, "Scan Locations",
                     "Tag scans with location, set the “Near Me” radius, or forget locations on saved scans.",
                     ["gps", "map", "near me", "geolocation"]),
@@ -622,9 +633,11 @@ final class AppSearchService {
                     identification.joined(separator: " ")
                         + " Strict Offline blocks all network-backed scan help. Offline First allows previously cached references but no new downloads during a scan. Assisted enables on-demand reference fetches and Brickognize verification.",
                     ["offline", "brickognize", "network", "assisted"]),
+        ] + (AppConfig.communityEnabled ? [
             setting(.account, "Sign In with Apple",
                     "Sign in to post builds, comment and follow builders in the community.",
                     ["login", "account", "community", "sign out"]),
+        ] : []) + [
             setting(.subscription, "Plan",
                     "See whether you are on Free or \(AppConfig.appName) Pro, Family Sharing status and remaining daily scans.",
                     ["pro", "free", "family sharing", "daily scans"]),

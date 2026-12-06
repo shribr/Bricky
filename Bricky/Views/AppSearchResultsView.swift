@@ -226,7 +226,8 @@ struct AppSearchResultsView: View {
         case .setCollection: SetCollectionView()
         case .setModels: SetModelsView()
         case .storageBins: StorageView()
-        case .community: CommunityFeedView()
+        case .community:
+            if feature.isAvailable() { CommunityFeedView() } else { unavailable }
         case .puzzles: PuzzleView()
         case .minifigureCatalog: MinifigureCatalogView()
         case .scanToSet: ScanToSetView()

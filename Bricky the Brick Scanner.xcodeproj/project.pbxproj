@@ -399,6 +399,7 @@
 		F07F9FF74E989B192322B319 /* buildmodel_cottage.ldr in Resources */ = {isa = PBXBuildFile; fileRef = CA31ED16BDF7ECEA91C3F3B0 /* buildmodel_cottage.ldr */; };
 		F0EB692D96201E2E59532BD0 /* VoxelPacker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C967682CE0A5B6E96F3A2228 /* VoxelPacker.swift */; };
 		F116571048A46356A15AB0A0 /* LegoProject.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3F043020FE5C5E9432A511 /* LegoProject.swift */; };
+		F155F8C41B978F0C6DDD1D57 /* CommunitySwitchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C9EB7E3930487284E5C63F /* CommunitySwitchTests.swift */; };
 		F23AE7492B8D03168CE8F569 /* AssemblyModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBF4617BAA028C5ABDF978D5 /* AssemblyModel.swift */; };
 		F265650A3AD65D4CF4DBD38B /* BuildStepViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CBC4ABF82BE0A0D38C820C7 /* BuildStepViewer.swift */; };
 		F2861F6ED51C78E1D19B12AE /* SetForgeEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E94FF5CF654C13C88E7CBB9 /* SetForgeEngineTests.swift */; };
@@ -712,6 +713,7 @@
 		A1B2C3D4E5F600112233AA02 /* MainTabViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabViewTests.swift; sourceTree = "<group>"; };
 		A26D16F859D5B68C96CC68AC /* LiDARTopographicRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiDARTopographicRenderer.swift; sourceTree = "<group>"; };
 		A33A0DBCEE1FF6A32C7D8AA4 /* PieceCatalogViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceCatalogViewModel.swift; sourceTree = "<group>"; };
+		A4C9EB7E3930487284E5C63F /* CommunitySwitchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommunitySwitchTests.swift; sourceTree = "<group>"; };
 		A538393331CAB8DB3BB98D5D /* FaceEmbeddings */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FaceEmbeddings; path = Bricky/Resources/FaceEmbeddings; sourceTree = SOURCE_ROOT; };
 		A6114165C0944AC3D7AB74E3 /* LegoClipVision.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = LegoClipVision.mlpackage; sourceTree = "<group>"; };
 		A64791025FC767A2813750BE /* MinifigureCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinifigureCatalogView.swift; sourceTree = "<group>"; };
@@ -1335,6 +1337,7 @@
 				4736E929E522FE0DAB20DC7E /* RebuildableSetsViewModelTests.swift */,
 				49DFE6ECDCCFD34BDF587D67 /* STLScalerTests.swift */,
 				C60EAE587CCBDF9DA05840A0 /* SendToPrinterViewModelTests.swift */,
+				A4C9EB7E3930487284E5C63F /* CommunitySwitchTests.swift */,
 			);
 			path = BrickyTests;
 			sourceTree = "<group>";
@@ -2027,6 +2030,7 @@
 				0CCB7D2D716E66CF53673FF4 /* RebuildableSetsViewModelTests.swift in Sources */,
 				4107958686A220574AE34BD4 /* STLScalerTests.swift in Sources */,
 				FCB94C1891EBEF30AD57A1DC /* SendToPrinterViewModelTests.swift in Sources */,
+				F155F8C41B978F0C6DDD1D57 /* CommunitySwitchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2130,7 +2134,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6UN3X7Q6SP;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -2147,7 +2151,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -2273,7 +2277,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 6UN3X7Q6SP;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -2296,7 +2300,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

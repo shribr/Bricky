@@ -147,15 +147,17 @@ final class SprintHFeatureTests: XCTestCase {
     // MARK: - iPad Layout Tests (Feature 7.8)
 
     func testSidebarTabCases() {
-        let allTabs = AdaptiveSplitView.SidebarTab.allCases
-        XCTAssertEqual(allTabs.count, 7, "Should have 7 sidebar tabs")
+        // Community stays in code but is hidden while AppConfig.communityEnabled is off.
+        XCTAssertEqual(AdaptiveSplitView.SidebarTab.allCases.count, 7, "Should define 7 sidebar tabs")
+        let visibleTabs = AdaptiveSplitView.SidebarTab.visibleCases()
+        XCTAssertEqual(visibleTabs.count, 6, "Should show 6 sidebar tabs while Community is off")
 
-        let tabNames = allTabs.map { $0.rawValue }
+        let tabNames = visibleTabs.map { $0.rawValue }
         XCTAssertTrue(tabNames.contains("Home"))
         XCTAssertTrue(tabNames.contains("Scan"))
         XCTAssertTrue(tabNames.contains("Catalog"))
         XCTAssertTrue(tabNames.contains("Builds"))
-        XCTAssertTrue(tabNames.contains("Community"))
+        XCTAssertFalse(tabNames.contains("Community"))
         XCTAssertTrue(tabNames.contains("Games"))
         XCTAssertTrue(tabNames.contains("Settings"))
     }

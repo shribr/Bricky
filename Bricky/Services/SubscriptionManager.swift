@@ -50,13 +50,29 @@ final class SubscriptionManager: ObservableObject {
     /// truth and the only place that can actually authorize an Azure call.
     @Published private(set) var aiRecognitionCount: Int = 0
 
+    /// Whether the developer Pro override is compiled into this build. It is
+    /// `true` only in DEBUG builds. In Release (App Store) builds Pro comes
+    /// only from StoreKit: the override is pinned to `false`, the iCloud value
+    /// is ignored, and the Settings toggle and 7-tap gesture are compiled out
+    /// (App Review guidelines 2.3.1 and 3.1.1).
+    #if DEBUG
+    nonisolated static let developerOverrideCompiledIn = true
+    #else
+    nonisolated static let developerOverrideCompiledIn = false
+    #endif
+
     /// Developer override that grants Pro access without a real purchase.
-    /// Stored in `NSUbiquitousKeyValueStore` so it follows the user's iCloud
-    /// account across devices and survives reinstalls. Hidden behind a 7-tap
-    /// gesture on the version row in Settings → About so it isn't discovered
-    /// by normal users.
+    /// DEBUG builds only (see `developerOverrideCompiledIn`). Stored in
+    /// `NSUbiquitousKeyValueStore` so it follows the developer's iCloud
+    /// account across devices and survives reinstalls. When the override is
+    /// not allowed, any attempt to turn it on is reverted and has no effect.
     @Published var developerProOverride: Bool {
         didSet {
+            guard allowsDeveloperOverride else {
+                // Release: never honoured, never persisted.
+                if developerProOverride { developerProOverride = false }
+                return
+            }
             kvStore.set(developerProOverride, forKey: Self.kvOverrideKey)
             kvStore.synchronize()
             recomputePro()
@@ -77,11 +93,21 @@ final class SubscriptionManager: ObservableObject {
     /// Latest result from real StoreKit entitlements (without the override).
     private var storeKitIsPro: Bool = false
 
-    private init() {
+    /// Whether this instance honours `developerProOverride`. Defaults to the
+    /// build configuration; tests pass `false` to prove Release behaviour.
+    let allowsDeveloperOverride: Bool
+
+    init(allowsDeveloperOverride: Bool = SubscriptionManager.developerOverrideCompiledIn) {
+        self.allowsDeveloperOverride = allowsDeveloperOverride
         // Load the override from iCloud KVS first so all stored properties
-        // are initialized before any method call uses `self`.
-        kvStore.synchronize()
-        self.developerProOverride = kvStore.bool(forKey: Self.kvOverrideKey)
+        // are initialized before any method call uses `self`. In Release the
+        // stored value is ignored entirely.
+        if allowsDeveloperOverride {
+            kvStore.synchronize()
+            self.developerProOverride = kvStore.bool(forKey: Self.kvOverrideKey)
+        } else {
+            self.developerProOverride = false
+        }
 
         loadDailyScanCount()
         loadAIRecognitionCount()
@@ -92,7 +118,8 @@ final class SubscriptionManager: ObservableObject {
         Task { await checkEntitlements() }
         Task { await fetchProducts() }
         // Re-check whenever iCloud KVS pushes a remote change (e.g. enabled
-        // on another device).
+        // on another device). DEBUG only.
+        guard allowsDeveloperOverride else { return }
         NotificationCenter.default.addObserver(
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
             object: kvStore,
@@ -144,7 +171,7 @@ final class SubscriptionManager: ObservableObject {
     /// by a normal Pro purchase — and involves no subscription or extra charge.
     /// The monthly count is just a safety cap on the developer's own Azure spend.
     var canUseAIRecognition: Bool {
-        developerProOverride && aiRecognitionsRemaining > 0
+        allowsDeveloperOverride && developerProOverride && aiRecognitionsRemaining > 0
     }
 
     /// LEGO **set** identification (scan a built model → which set is it) is the
@@ -158,7 +185,7 @@ final class SubscriptionManager: ObservableObject {
     /// Recognitions left in the current calendar month for the developer.
     /// Always 0 for anyone without the developer override.
     var aiRecognitionsRemaining: Int {
-        guard developerProOverride else { return 0 }
+        guard allowsDeveloperOverride, developerProOverride else { return 0 }
         resetAIRecognitionCountIfNeeded()
         return max(0, AppConfig.proMonthlyAIRecognitionLimit - aiRecognitionCount)
     }
@@ -201,7 +228,7 @@ final class SubscriptionManager: ObservableObject {
     /// Returns `nil` for free users (or when no Pro entitlement is present), so
     /// callers fall back to the on-device pipeline.
     func recognitionEntitlementToken() async -> String? {
-        if developerProOverride {
+        if allowsDeveloperOverride && developerProOverride {
             return AppConfig.aiRecognitionDevBypassToken
         }
         // Real Pro purchase: hand the proxy the Apple-signed JWS for the Pro
@@ -274,10 +301,24 @@ final class SubscriptionManager: ObservableObject {
         recomputePro()
     }
 
-    /// `isPro` = real StoreKit entitlement OR the iCloud-synced developer
-    /// override. Centralized so both inputs flow through one place.
+    /// `isPro` = real StoreKit entitlement OR (DEBUG only) the iCloud-synced
+    /// developer override. Centralized so both inputs flow through one place.
     private func recomputePro() {
-        isPro = storeKitIsPro || developerProOverride
+        isPro = Self.resolveIsPro(
+            storeKitIsPro: storeKitIsPro,
+            developerOverride: developerProOverride,
+            overrideAllowed: allowsDeveloperOverride
+        )
+    }
+
+    /// Pure entitlement rule. With the override not allowed (Release), Pro
+    /// comes only from StoreKit.
+    nonisolated static func resolveIsPro(
+        storeKitIsPro: Bool,
+        developerOverride: Bool,
+        overrideAllowed: Bool
+    ) -> Bool {
+        storeKitIsPro || (overrideAllowed && developerOverride)
     }
 
     // MARK: - Product Fetching

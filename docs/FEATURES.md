@@ -4,7 +4,7 @@ Detailed feature descriptions and status for Bricky. For a short summary see the
 [root README](../README.md); for how the app is built see
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Status legend:** ✅ Shipped · 🔒 Bricky Pro · 🧪 Requires a physical device
+**Status legend:** ✅ Shipped · 🔒 Bricky Pro · 🧪 Requires a physical device · ⏸️ Built but hidden
 
 ## Scanning & identification
 
@@ -45,8 +45,8 @@ Detailed feature descriptions and status for Bricky. For a short summary see the
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Community sharing | ✅ | Post builds with photos, captions, and difficulty ratings; like and comment. CloudKit-backed, degrades gracefully offline. |
-| User profile | ✅ | Sign in with Apple; profile surface from the Home avatar. |
+| Community sharing | ⏸️ hidden | **Hidden while `AppConfig.communityEnabled` is off** (no report, block or moderation tools yet; App Store guideline 1.2). Post builds with photos, captions, and difficulty ratings; like and comment. CloudKit-backed, degrades gracefully offline. |
+| User profile | ⏸️ hidden | Sign in with Apple; profile surface from the Home avatar. Hidden with Community. |
 | iCloud sync | ✅ | User data syncs via iCloud key-value store and documents. |
 | Bricky Pro subscription | ✅ 🔒 | StoreKit 2 subscription that lifts scan limits and unlocks premium surfaces such as Mosaic Studio and AI subject recognition. |
 

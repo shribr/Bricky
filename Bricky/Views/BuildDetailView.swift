@@ -60,7 +60,7 @@ struct BuildDetailView: View {
                 }
                 .accessibilityLabel("Share build")
 
-                if AuthenticationService.shared.isSignedIn {
+                if AppConfig.communityEnabled && AuthenticationService.shared.isSignedIn {
                     Button {
                         showShareToCommunity = true
                     } label: {

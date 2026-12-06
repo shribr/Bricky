@@ -24,11 +24,14 @@ struct SettingsView: View {
     @State private var minifigCacheBytes: Int64 = 0
     @State private var showClearMinifigCacheConfirmation = false
 
+    #if DEBUG
     /// Number of consecutive taps on the version row. 7 reveals the hidden
-    /// developer section. Resets after a brief idle window.
+    /// developer section. Resets after a brief idle window. DEBUG builds only:
+    /// the gesture, the section and the override are compiled out of Release.
     @State private var versionTapCount = 0
     @State private var versionTapResetTask: Task<Void, Never>?
     @State private var showDeveloperSection = false
+    #endif
 
     // Collapsible section expansion state — persisted across launches so users
     // don't have to re-expand their preferred sections every time.
@@ -229,8 +232,8 @@ struct SettingsView: View {
 
                 Divider()
 
-                // Community accuracy (strict opt-in, no photos)
-                Text("Community")
+                // Crowdsourced scanner accuracy (strict opt-in, no photos)
+                Text(L10n.settingsScannerAccuracyHeader)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Toggle("Help Improve Bricky for Everyone", isOn: $scanSettings.shareCorrectionsEnabled)
@@ -334,49 +337,53 @@ struct SettingsView: View {
             .id(SettingsAnchor.scanning)
 
             // MARK: - Account
-            Section {
-                DisclosureGroup(isExpanded: $expandedAccount) {
-                if communityAuth.isSignedIn {
-                    HStack {
-                        Label("Signed In", systemImage: "checkmark.circle.fill")
-                        Spacer()
-                        Text(communityAuth.displayName ?? "Builder")
-                            .foregroundStyle(.secondary)
-                    }
-                    NavigationLink {
-                        CommunityFeedView()
-                    } label: {
-                        Label("Community", systemImage: "person.3.fill")
-                    }
-                    Button(role: .destructive) {
-                        communityAuth.signOut()
-                    } label: {
-                        Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                    }
-                } else {
-                    Button {
-                        communityAuth.signIn()
-                    } label: {
+            // Sign in with Apple exists only for Community, so the whole
+            // section is hidden while Community is switched off.
+            if AppConfig.communityEnabled {
+                Section {
+                    DisclosureGroup(isExpanded: $expandedAccount) {
+                    if communityAuth.isSignedIn {
                         HStack {
-                            Label("Sign In with Apple", systemImage: "apple.logo")
+                            Label("Signed In", systemImage: "checkmark.circle.fill")
                             Spacer()
-                            if communityAuth.isLoading {
-                                ProgressView()
+                            Text(communityAuth.displayName ?? "Builder")
+                                .foregroundStyle(.secondary)
+                        }
+                        NavigationLink {
+                            CommunityFeedView()
+                        } label: {
+                            Label("Community", systemImage: "person.3.fill")
+                        }
+                        Button(role: .destructive) {
+                            communityAuth.signOut()
+                        } label: {
+                            Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                        }
+                    } else {
+                        Button {
+                            communityAuth.signIn()
+                        } label: {
+                            HStack {
+                                Label("Sign In with Apple", systemImage: "apple.logo")
+                                Spacer()
+                                if communityAuth.isLoading {
+                                    ProgressView()
+                                }
                             }
                         }
+                        .disabled(communityAuth.isLoading)
                     }
-                    .disabled(communityAuth.isLoading)
+                    if let error = communityAuth.authError {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                    } label: {
+                        Label("Account", systemImage: "person.crop.circle.fill")
+                    }
                 }
-                if let error = communityAuth.authError {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
-                } label: {
-                    Label("Account", systemImage: "person.crop.circle.fill")
-                }
+                .id(SettingsAnchor.account)
             }
-            .id(SettingsAnchor.account)
 
             // MARK: - Subscription
             Section {
@@ -497,7 +504,8 @@ struct SettingsView: View {
 
             // MARK: - About (merged into Data & About below)
 
-            // MARK: - Developer (hidden behind 7 taps on Version)
+            // MARK: - Developer (hidden behind 7 taps on Version; DEBUG only)
+            #if DEBUG
             if showDeveloperSection || subscription.developerProOverride {
                 Section {
                     Toggle(isOn: $subscription.developerProOverride) {
@@ -509,6 +517,7 @@ struct SettingsView: View {
                     Text("Pro Override grants Pro access without a real purchase, synced via iCloud to all your devices. Tap Version 7 times to hide this section again.")
                 }
             }
+            #endif
 
             // MARK: - iCloud Sync
             Section {
@@ -669,10 +678,12 @@ struct SettingsView: View {
                     Text("1.0.0")
                         .foregroundStyle(.secondary)
                 }
+                #if DEBUG
                 .contentShape(Rectangle())
                 .onTapGesture {
                     handleVersionTap()
                 }
+                #endif
                 HStack {
                     Text("AI Engine")
                     Spacer()
@@ -762,6 +773,7 @@ struct SettingsView: View {
         }
     }
 
+    #if DEBUG
     /// Reveal/hide the Developer section after 7 consecutive taps on Version.
     /// Taps must come within ~1.5s of each other; otherwise the counter resets.
     private func handleVersionTap() {
@@ -778,6 +790,7 @@ struct SettingsView: View {
             if !Task.isCancelled { versionTapCount = 0 }
         }
     }
+    #endif
 
     /// Read the current on-disk byte count for cached minifigure images.
     /// Performed off the main actor since it walks the cache directory.
