@@ -23,6 +23,11 @@ is `CURRENT_PROJECT_VERSION`.
 
 ### Added
 
+- **Delete Account (App Review 5.1.1(v)).** Settings → Account → Delete Account
+  permanently erases the user's community profile, posts, comments, likes and
+  follows, then signs out. If the server delete fails the user stays signed in
+  and can retry.
+
 - **Scan One Brick.** A new Scanner entry that identifies a single, centered
   brick with the cloud recognizer (Brickognize `predict/parts`) and lets you
   confirm a ranked candidate — with a color you pick — into a *Scanned Bricks*

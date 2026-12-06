@@ -13,6 +13,8 @@ struct SettingsView: View {
     @ObservedObject private var analytics = AnalyticsService.shared
     @ObservedObject private var communityAuth = AuthenticationService.shared
     @ObservedObject private var tipManager = TipManager.shared
+    @ObservedObject private var accountDeletion = AccountDeletionService.shared
+    @State private var showDeleteAccountConfirmation = false
     @State private var showPaywall = false
     @State private var showPrivacyPolicy = false
     @State private var showHelp = false
@@ -358,6 +360,24 @@ struct SettingsView: View {
                             communityAuth.signOut()
                         } label: {
                             Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                        }
+                        Button(role: .destructive) {
+                            showDeleteAccountConfirmation = true
+                        } label: {
+                            HStack {
+                                Label("Delete Account", systemImage: "trash")
+                                Spacer()
+                                if accountDeletion.state == .deleting {
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(accountDeletion.state == .deleting)
+                        .accessibilityIdentifier("deleteAccountButton")
+                        if case .failed(let message) = accountDeletion.state {
+                            Text(message)
+                                .font(.caption)
+                                .foregroundStyle(.red)
                         }
                     } else {
                         Button {
@@ -737,6 +757,18 @@ struct SettingsView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This frees up \(formatBytes(minifigCacheBytes)) of storage. Catalog images will be re-downloaded the next time you view them, but offline minifigure scanning may be less accurate until then.")
+        }
+        .confirmationDialog(
+            "Delete Your Account?",
+            isPresented: $showDeleteAccountConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete Account", role: .destructive) {
+                Task { await accountDeletion.deleteAccount() }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This permanently deletes your profile, posts, comments, likes and follows from the community. This action cannot be undone. Your purchases stay with your Apple ID, and data on this device is not affected.")
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView()

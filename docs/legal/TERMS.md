@@ -67,6 +67,10 @@ We may update these Terms as the App evolves. Continued use after changes
 constitutes acceptance. Material changes are reflected by the "Last updated"
 date.
 
+## Account Deletion
+
+You can delete your account at any time in the App (Settings, Account, Delete Account). This permanently removes your community profile, posts, comments, likes and follows.
+
 ## 10. Contact
 
 support@bricky.app
