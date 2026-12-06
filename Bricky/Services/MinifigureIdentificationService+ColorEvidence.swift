@@ -242,8 +242,12 @@ extension MinifigureIdentificationService {
     /// but classifies pixels with the same `mapForegroundLegoColor`
     /// pipeline that powers `extractScanColorEvidence`, so the two
     /// signals stay coherent.
-    nonisolated func extractHatColorEvidence(from cgImage: CGImage) -> HatColorEvidence? {
-        let subject = foregroundEvidenceCrop(cgImage: cgImage) ?? bestSubjectCrop(cgImage: cgImage)
+    /// - Parameter alreadyIsolated: true when `cgImage` is a background-free
+    ///   cutout from `MinifigureSubjectIsolator`; skips the heuristic subject crop.
+    nonisolated func extractHatColorEvidence(from cgImage: CGImage, alreadyIsolated: Bool = false) -> HatColorEvidence? {
+        let subject = alreadyIsolated
+            ? cgImage
+            : (foregroundEvidenceCrop(cgImage: cgImage) ?? bestSubjectCrop(cgImage: cgImage))
         let w = subject.width
         let h = subject.height
         guard w > 8, h > 8 else { return nil }
@@ -280,6 +284,8 @@ extension MinifigureIdentificationService {
         var classifiedPixels = 0
         let totalPixels = size * size
         for offset in stride(from: 0, to: pixelData.count, by: bytesPerPixel) {
+            // Transparent = outside the subject mask (isolated cutouts).
+            guard pixelData[offset + 3] >= 128 else { continue }
             let r = pixelData[offset]
             let g = pixelData[offset + 1]
             let b = pixelData[offset + 2]
@@ -374,6 +380,7 @@ extension MinifigureIdentificationService {
             // unambiguously green) without harming the more typical case
             // where dominant-color extraction is noisy.
             let strongDominance = isStronglyDominantPalette(evidence)
+                && (clipGate == nil || MinifigureScanTuning.colorCanOverrideClip)
             if (clipGate == nil || strongDominance),
                failsPrimaryColorGate(
                 figureColors: figureColors,
@@ -389,10 +396,11 @@ extension MinifigureIdentificationService {
                 color == .red || color == .darkRed
             }
             let hasWhite = figureColors.contains { color, _ in color == .white }
+            let clipCosine = clipById[figure.id]
             let redVeto = evidence.hasStrongRed && !hasRed
+                && (clipCosine == nil || MinifigureScanTuning.colorCanOverrideClip)
             let whitePenalty = evidence.hasStrongWhite && !hasWhite ? 0.10 : 0.0
 
-            let clipCosine = clipById[figure.id]
             let clipScore = clipCosine.map { normalizedClipScore($0) } ?? 0
             let hasClipSignal = clipCosine != nil
 
@@ -444,7 +452,8 @@ extension MinifigureIdentificationService {
                             return true
                         }
                     }()
-                    if figureHatChromatic {
+                    if figureHatChromatic
+                        && (clipCosine == nil || MinifigureScanTuning.colorCanOverrideClip) {
                         score *= 0.85
                         hatPenaltyApplied = true
                     }
@@ -510,7 +519,10 @@ extension MinifigureIdentificationService {
                 let rawCosine = clipCosine.map(Double.init) ?? 0
                 let redIsDominant = evidence.redWeight >= 0.30
                 if redIsDominant && rawCosine < 0.85 {
-                    return nil      // filter — red is clearly dominant
+                    // Was a hard filter. Color evidence is too fragile to
+                    // delete candidates (a tan table used to read as "red"
+                    // and removed every correct non-red figure), so demote.
+                    score *= 0.55
                 } else if hasClipSignal && rawCosine >= 0.85 {
                     score *= 0.90   // mild penalty, keep CLIP's voice
                 } else if clipScore >= 0.50 {
@@ -575,12 +587,35 @@ extension MinifigureIdentificationService {
             )
         }
         .sorted { lhs, rhs in
-            if lhs.0.confidence != rhs.0.confidence { return lhs.0.confidence > rhs.0.confidence }
+            // 1. Figures CLIP actually retrieved always outrank color-only
+            //    "rescue" candidates. Color evidence alone can't identify a
+            //    figure; it used to fill the top of the list with whatever
+            //    matched the (often background-polluted) palette.
+            let lClip = lhs.0.modelName == "clip+color", rClip = rhs.0.modelName == "clip+color"
+            if lClip != rClip { return lClip }
+            // 2. Then by the CLIP-led score, not the capped confidence. The
+            //    caps (0.70/0.78/0.92) created large ties that were broken by
+            //    catalog order, so the same figures won for every scan.
             if lhs.1 != rhs.1 { return lhs.1 > rhs.1 }
+            if lhs.0.confidence != rhs.0.confidence { return lhs.0.confidence > rhs.0.confidence }
             return (lhs.0.figure?.year ?? 0) > (rhs.0.figure?.year ?? 0)
         }
 
-        return ranked.prefix(160).map(\.0)
+        // Confidence shown to the user must never increase down the list.
+        var ceiling = 1.0
+        return ranked.prefix(160).map { entry in
+            let candidate = entry.0
+            guard candidate.confidence > ceiling else {
+                ceiling = candidate.confidence
+                return candidate
+            }
+            return ResolvedCandidate(
+                figure: candidate.figure,
+                modelName: candidate.modelName,
+                confidence: ceiling,
+                reasoning: candidate.reasoning
+            )
+        }
     }
 
     nonisolated private func requiredPrimaryColorFamilies(for evidence: ScanColorEvidence) -> [Set<LegoColor>] {
@@ -640,8 +675,12 @@ extension MinifigureIdentificationService {
         return strongest >= second + 0.20
     }
 
-    nonisolated func extractScanColorEvidence(from cgImage: CGImage) -> ScanColorEvidence {
-        let subject = foregroundEvidenceCrop(cgImage: cgImage) ?? bestSubjectCrop(cgImage: cgImage)
+    /// - Parameter alreadyIsolated: true when `cgImage` is a background-free
+    ///   cutout from `MinifigureSubjectIsolator`; skips the heuristic subject crop.
+    nonisolated func extractScanColorEvidence(from cgImage: CGImage, alreadyIsolated: Bool = false) -> ScanColorEvidence {
+        let subject = alreadyIsolated
+            ? cgImage
+            : (foregroundEvidenceCrop(cgImage: cgImage) ?? bestSubjectCrop(cgImage: cgImage))
         let size = 72
         let bytesPerPixel = 4
         let bytesPerRow = size * bytesPerPixel
@@ -666,6 +705,8 @@ extension MinifigureIdentificationService {
         var counts: [LegoColor: Double] = [:]
         var total = 0.0
         for offset in stride(from: 0, to: pixelData.count, by: bytesPerPixel) {
+            // Transparent = outside the subject mask (isolated cutouts).
+            guard pixelData[offset + 3] >= 128 else { continue }
             let r = pixelData[offset]
             let g = pixelData[offset + 1]
             let b = pixelData[offset + 2]

@@ -255,11 +255,22 @@ final class ScannerGroundTruthHarnessTests: XCTestCase {
         let manifestData = try Data(contentsOf: manifestURL)
         let manifest = try JSONDecoder().decode(Manifest.self, from: manifestData)
 
+        // Second suite: real iPhone captures from the CLIP evaluation set
+        // (Tools/dinov2-embeddings/real_photos/eval/variants/<fig-id>/*.jpeg).
+        // Matched by exact id only (no name fallback), so near-twin variants
+        // don't count as hits.
+        let allEntries = manifest.entries + Self.realPhotoEntries()
+
         guard !manifest.entries.isEmpty else {
             print("[Harness] manifest.json has no entries — skipping. " +
                   "Add scan images to images/ and entries to manifest.json.")
             return
         }
+
+        // Held-out evaluation: the shipped CLIP index contains the real-photo
+        // suite's own images. Exclude them so each photo isn't matched to itself.
+        ClipEmbeddingIndex.shared.excludeRealPhotoRows = true
+        defer { ClipEmbeddingIndex.shared.excludeRealPhotoRows = false }
 
         // Force a deterministic mode for the run.
         let originalMode = ScanSettings.shared.identificationMode
@@ -270,10 +281,13 @@ final class ScannerGroundTruthHarnessTests: XCTestCase {
         await MinifigureCatalog.shared.load()
 
         var results: [ImageResult] = []
-        results.reserveCapacity(manifest.entries.count)
+        var debugLogs: [String] = []
+        results.reserveCapacity(allEntries.count)
 
-        for entry in manifest.entries {
-            let imageURL = imagesDir.appendingPathComponent(entry.filename)
+        for entry in allEntries {
+            let imageURL = entry.filename.hasPrefix("/")
+                ? URL(fileURLWithPath: entry.filename)
+                : imagesDir.appendingPathComponent(entry.filename)
             guard let image = Self.loadImage(at: imageURL) else {
                 results.append(ImageResult(
                     entry: entry,
@@ -305,7 +319,12 @@ final class ScannerGroundTruthHarnessTests: XCTestCase {
                 // matches what `identifyWithEvidenceCore` actually feeds
                 // to CLIP. A single-image diagnostic can otherwise show
                 // misleading "rank 1" results that production never sees.
-                let crops = MinifigureIdentificationService.shared.clipCandidateCrops(cgImage: cg)
+                let isolation = MinifigureSubjectIsolator.isolate(cg)
+                if let isolation {
+                    Self.saveDebugImage(isolation.image, name: (entry.filename as NSString).lastPathComponent)
+                }
+                let crops = isolation.flatMap { $0.method == "vision" ? [$0.image] : nil }
+                    ?? MinifigureIdentificationService.shared.clipCandidateCrops(cgImage: cg)
                 let hits = await ClipEmbeddingService.shared.nearestFigures(for: crops, topK: 160)
                 let expected = (entry.rebrickable_id ?? entry.figure_id)
                     .trimmingCharacters(in: .whitespaces).lowercased()
@@ -325,6 +344,8 @@ final class ScannerGroundTruthHarnessTests: XCTestCase {
                 let candidates = try await MinifigureIdentificationService.shared
                     .identify(torsoImage: image)
                 let elapsed = Date().timeIntervalSince(start)
+                let debugLog = await MinifigureIdentificationService.shared.lastScanDebugLog
+                debugLogs.append("### \(entry.filename)\n\n```\n\(debugLog)\n```\n")
                 let topK = Array(candidates.prefix(10))
                 results.append(ImageResult(
                     entry: entry,
@@ -376,6 +397,8 @@ final class ScannerGroundTruthHarnessTests: XCTestCase {
         let reportURL = reportsDir.appendingPathComponent("report-\(stamp).md")
         try report.write(to: reportURL, atomically: true, encoding: .utf8)
         print("[Harness] Report written to \(reportURL.path)")
+        let debugURL = reportsDir.appendingPathComponent("debug-\(stamp).md")
+        try debugLogs.joined(separator: "\n").write(to: debugURL, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Helpers
@@ -388,6 +411,54 @@ final class ScannerGroundTruthHarnessTests: XCTestCase {
         let thisFile = URL(fileURLWithPath: #filePath)
         return thisFile.deletingLastPathComponent()
             .appendingPathComponent("GroundTruth", isDirectory: true)
+    }
+
+    /// Real-photo suite entries, one per image under
+    /// `Tools/dinov2-embeddings/real_photos/eval/variants/<fig-id>/`.
+    private static func realPhotoEntries() -> [Entry] {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tools/dinov2-embeddings/real_photos/eval/variants", isDirectory: true)
+        let fm = FileManager.default
+        guard let figDirs = try? fm.contentsOfDirectory(atPath: root.path) else { return [] }
+        // Labels come from real_photos/mapping.json, which the owner reviewed
+        // on 2026-12-02 (`owner_review`). Photos whose figure_id is null were
+        // ambiguous, unchecked, or not in the catalog — they're skipped.
+        let mappingURL = root.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("mapping.json")
+        var labels: [String: String] = [:]
+        if let data = try? Data(contentsOf: mappingURL),
+           let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+            for row in rows {
+                if let file = row["filename"] as? String, let fig = row["figure_id"] as? String {
+                    labels[file] = fig
+                }
+            }
+        }
+        var entries: [Entry] = []
+        for figDir in figDirs.sorted() where figDir.hasPrefix("fig-") {
+            let dir = root.appendingPathComponent(figDir, isDirectory: true)
+            let files = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
+            for file in files.sorted() where ["jpg", "jpeg", "png", "heic"].contains((file as NSString).pathExtension.lowercased()) {
+                guard let figId = labels[file] else { continue }
+                entries.append(Entry(
+                    filename: dir.appendingPathComponent(file).path,
+                    figure_id: figId,
+                    rebrickable_id: figId,
+                    bricklink_id: nil,
+                    notes: nil))
+            }
+        }
+        return entries
+    }
+
+    /// Writes the isolated subject to GroundTruth/reports/isolated/ so the
+    /// cutouts CLIP actually sees can be inspected by eye.
+    private static func saveDebugImage(_ image: CGImage, name: String) {
+        let dir = datasetDirectory().appendingPathComponent("reports/isolated", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent((name as NSString).deletingPathExtension + ".png")
+        try? UIImage(cgImage: image).pngData()?.write(to: url)
     }
 
     private static func loadImage(at url: URL) -> UIImage? {

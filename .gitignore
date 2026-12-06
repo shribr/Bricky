@@ -60,6 +60,10 @@ BrickyTests/BrickBenchmark/reports/
 
 # Ground-truth harness reports (regenerated each run)
 BrickyTests/GroundTruth/reports/*.md
+BrickyTests/GroundTruth/reports/isolated/
 
 # Agent Dashboard temp images
 .agent-dashboard/
+
+# Minifigure photo intake: unreviewed photos and the generated review sheet
+images/figurines/inbox/

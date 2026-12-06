@@ -244,6 +244,7 @@
 		921B1D2C8BDF8C9F2095D935 /* ForgeVisionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377DE48A946946F7F5194C20 /* ForgeVisionViewModel.swift */; };
 		928E5A471D7B723A45C1E500 /* lego_minifigure_ice_planet_male_sp018_fig-000113.jpeg in Resources */ = {isa = PBXBuildFile; fileRef = 5607DAD2893764F5AF47F3A2 /* lego_minifigure_ice_planet_male_sp018_fig-000113.jpeg */; };
 		92A351CDB3FF9CDD1B6D9127 /* MinifigureScanTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8EC01325E356B7DA99DE9FA /* MinifigureScanTuning.swift */; };
+		5F889FA94D3F9BAAC53CB491 /* MinifigureSubjectIsolator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E110EC3AEEF1FEA865035DA /* MinifigureSubjectIsolator.swift */; };
 		93B288C0CEFBC7F311AFC32C /* MosaicCaptionGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 649D7A797250B2F920128690 /* MosaicCaptionGenerator.swift */; };
 		94FCA88EDE977BEDA0DE8F97 /* PhotoVoxelizerSubjectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58AA074A0CF0E35491A694C4 /* PhotoVoxelizerSubjectTests.swift */; };
 		959A350C6E9F950406784586 /* SetScanHistoryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C2BE290028FFAFF49C1DFCE /* SetScanHistoryStoreTests.swift */; };
@@ -868,6 +869,7 @@
 		F80F4A5D7DC42D08A066E6E1 /* Sprint5FeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sprint5FeatureTests.swift; sourceTree = "<group>"; };
 		F83CC8DA6570B80F29F9C562 /* LegoPiece.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegoPiece.swift; sourceTree = "<group>"; };
 		F8EC01325E356B7DA99DE9FA /* MinifigureScanTuning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinifigureScanTuning.swift; sourceTree = "<group>"; };
+		8E110EC3AEEF1FEA865035DA /* MinifigureSubjectIsolator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MinifigureSubjectIsolator.swift; sourceTree = "<group>"; };
 		F966F805B4D76DDE180AD6EB /* RebrickableSetServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RebrickableSetServiceTests.swift; sourceTree = "<group>"; };
 		F9CCEE644C88405251311A3A /* MinifigureImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinifigureImageView.swift; sourceTree = "<group>"; };
 		F9EA85F59FBC481D4D193BE6 /* PhotoVoxelizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoVoxelizer.swift; sourceTree = "<group>"; };
@@ -1053,6 +1055,7 @@
 				AB7E3CB71061833D94EA17AB /* MinifigureReferenceImageStore.swift */,
 				0C9598800607FE66FCA7EB02 /* MinifigureScanHistoryStore.swift */,
 				F8EC01325E356B7DA99DE9FA /* MinifigureScanTuning.swift */,
+				8E110EC3AEEF1FEA865035DA /* MinifigureSubjectIsolator.swift */,
 				F05AC84333E4482214E0DFB2 /* MinifigureTrainingStore.swift */,
 				2782245B609B25E939705779 /* MosaicGenerator.swift */,
 				434C1E164DBB68B6D366B982 /* MosaicScanHistoryStore.swift */,
@@ -1798,6 +1801,7 @@
 				6A438D773318DDA2B50A82D9 /* MinifigureScanHistoryView.swift in Sources */,
 				6610CB9D96C3907B8EEA2067 /* MinifigureScanStatusView.swift in Sources */,
 				92A351CDB3FF9CDD1B6D9127 /* MinifigureScanTuning.swift in Sources */,
+				5F889FA94D3F9BAAC53CB491 /* MinifigureSubjectIsolator.swift in Sources */,
 				E6B3126504A261F5DDAD6D6C /* MinifigureScanView.swift in Sources */,
 				45657379F1C5741CF0D78752 /* MinifigureTrainingStore.swift in Sources */,
 				DE4E2645BB357B9F065CBFE7 /* ModelViewerView.swift in Sources */,

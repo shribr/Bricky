@@ -12,6 +12,15 @@ import Foundation
 /// pulling every literal into this enum would obscure intent more than
 /// it would help.
 enum MinifigureScanTuning {
+    /// When CLIP retrieved candidates, may color evidence exclude, veto or
+    /// hard-penalize them (primary-color gate, red veto, hat-color penalty)?
+    ///
+    /// Off: held-out benchmark (35 labeled scans) showed these rules removed
+    /// CLIP's correct answer far more often than they fixed one, because
+    /// color sampled from real photos is polluted by tables, shadows and
+    /// lighting. Color still nudges the score as a small tiebreaker.
+    static var colorCanOverrideClip = false
+
 
     // MARK: - Confidence gates
 

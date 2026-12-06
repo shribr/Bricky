@@ -35,6 +35,15 @@ final class ClipEmbeddingIndex {
     private let ids: [String]
     private let matrix: [Float]
 
+    /// Rows that came from real user phone photos (appended last by
+    /// `Tools/embed_clip_catalog.py`, after catalog renders and gap-fill images).
+    let realPhotoRows: Range<Int>
+
+    /// Evaluation-only: when true, real-photo rows are ignored so a benchmark
+    /// built from those same photos measures held-out accuracy instead of
+    /// matching each photo against itself. Never set in production.
+    var excludeRealPhotoRows = false
+
     private init() {
         let bundle = Bundle.main
         guard let jsonURL = bundle.url(
@@ -64,6 +73,7 @@ final class ClipEmbeddingIndex {
             self.dim = 0
             self.ids = []
             self.matrix = []
+            self.realPhotoRows = 0..<0
             return
         }
 
@@ -73,6 +83,7 @@ final class ClipEmbeddingIndex {
             self.dim = 0
             self.ids = []
             self.matrix = []
+            self.realPhotoRows = 0..<0
             return
         }
 
@@ -85,6 +96,7 @@ final class ClipEmbeddingIndex {
             self.dim = 0
             self.ids = []
             self.matrix = []
+            self.realPhotoRows = 0..<0
             return
         }
 
@@ -95,6 +107,7 @@ final class ClipEmbeddingIndex {
             self.dim = 0
             self.ids = []
             self.matrix = []
+            self.realPhotoRows = 0..<0
             return
         }
 
@@ -119,6 +132,8 @@ final class ClipEmbeddingIndex {
         self.dim = dim
         self.ids = ids
         self.matrix = floats
+        let realCount = (parsed["sources"] as? [String: Any])?["real_photo"] as? Int ?? 0
+        self.realPhotoRows = max(0, count - realCount)..<count
 
         Self.logger.info("Loaded CLIP embedding index: \(count) figures × \(dim)D")
     }
@@ -134,7 +149,8 @@ final class ClipEmbeddingIndex {
 
         matrix.withUnsafeBufferPointer { mptr in
             query.withUnsafeBufferPointer { qptr in
-                for row in 0..<count {
+                let skip = excludeRealPhotoRows ? realPhotoRows : 0..<0
+                for row in 0..<count where !skip.contains(row) {
                     let base = row * dim
                     var dot: Float = 0
                     // Use Accelerate for SIMD-optimized dot product.
