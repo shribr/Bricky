@@ -37,6 +37,9 @@ Package.resolved
 Carthage/Build/
 Carthage/Checkouts/
 
+# Brick scanner benchmark reports + annotated samples (regenerated each run)
+BrickyTests/BrickBenchmark/reports/
+
 # macOS
 .DS_Store
 .AppleDouble

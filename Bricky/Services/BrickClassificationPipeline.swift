@@ -33,6 +33,19 @@ final class BrickClassificationPipeline {
     private let catalog = LegoPartsCatalog.shared
     private let processingQueue = DispatchQueue(label: AppConfig.pipelineQueue, qos: .userInitiated)
 
+    /// Use border-modelled foreground segmentation for still-image detection
+    /// (falls back to the Vision rectangle/contour proposals when the border
+    /// model is unreliable). Off only for A/B benchmarking against the legacy path.
+    var useForegroundSegmentation = true
+
+    /// Which proposal path the most recent `detectBricks` call took
+    /// ("segmentation" or "vision"). Diagnostics for the benchmark.
+    private(set) var lastStillImagePath = "vision"
+
+    /// Let the contour-based stud grid drive footprint for segmented blobs.
+    /// A/B switch for the benchmark.
+    var useStudPatternForBlobs = true
+
     // MARK: - Public API
 
     /// Full pipeline: detect all bricks in a still image
@@ -54,6 +67,25 @@ final class BrickClassificationPipeline {
             // Estimate a global gray-world illuminant once, then apply it to
             // every crop so a colored light cast doesn't shift classified colors.
             let gains = IlluminationNormalizer.estimateGrayWorldGains(from: cgImage)
+
+            // Preferred path: model the surface from the image border, and treat
+            // each foreground blob as one brick. Its color comes from the blob's
+            // own pixels (never the table inside its bounding box).
+            if self.useForegroundSegmentation,
+               let segmentation = BrickForegroundSegmenter().segment(cgImage, gains: gains),
+               segmentation.isReliable {
+                // Trust a reliable surface model even when it finds nothing: the
+                // Vision fallback on a plain surface returned dozens of texture
+                // boxes (31 false positives on one gray-desk benchmark image).
+                let detections = segmentation.components.compactMap {
+                    self.classifyComponent($0, in: segmentation, cgImage: cgImage, imageSize: imageSize)
+                }
+                self.lastStillImagePath = "segmentation"
+                completion(self.nonMaximumSuppression(detections, iouThreshold: 0.5))
+                return
+            }
+            self.lastStillImagePath = "vision"
+
             let backgroundFamily = self.estimateBackgroundFamily(in: cgImage, gains: gains)
 
             // Stage 1: Object proposals via rectangle + contour detection
@@ -179,27 +211,20 @@ final class BrickClassificationPipeline {
         // Saliency detection
         let saliencyRequest = VNGenerateObjectnessBasedSaliencyImageRequest()
 
-        do {
-            try handler.perform([rectRequest, contourRequest, saliencyRequest])
-
-            // Collect rectangle proposals
-            if let rects = rectRequest.results {
-                proposals.append(contentsOf: rects.map(\.boundingBox))
-            }
-
-            // Collect contour-derived proposals with their paths
-            if let contours = contourRequest.results?.first {
-                contourPaths = extractContourPaths(from: contours, maxContours: 60)
-                proposals.append(contentsOf: contourPaths.map(\.box))
-            }
-
-            // Collect saliency-derived proposals
-            if let saliencyResult = saliencyRequest.results?.first {
-                if let salientObjects = saliencyResult.salientObjects {
-                    proposals.append(contentsOf: salientObjects.map(\.boundingBox))
-                }
-            }
-        } catch { }
+        // Perform each request on its own: one failing request (e.g. the neural
+        // saliency model when its Espresso context can't be created) must not
+        // throw away the results of the others.
+        if (try? handler.perform([rectRequest])) != nil, let rects = rectRequest.results {
+            proposals.append(contentsOf: rects.map(\.boundingBox))
+        }
+        if (try? handler.perform([contourRequest])) != nil, let contours = contourRequest.results?.first {
+            contourPaths = extractContourPaths(from: contours, maxContours: 60)
+            proposals.append(contentsOf: contourPaths.map(\.box))
+        }
+        if (try? handler.perform([saliencyRequest])) != nil,
+           let salientObjects = saliencyRequest.results?.first?.salientObjects {
+            proposals.append(contentsOf: salientObjects.map(\.boundingBox))
+        }
 
         // Filter proposals by reasonable size
         let filtered = proposals.filter { box in
@@ -328,7 +353,7 @@ final class BrickClassificationPipeline {
 
     // MARK: - Stage 2: Region Classification
 
-    private func classifyRegion(
+    func classifyRegion(
         cgImage: CGImage,
         boundingBox: CGRect,
         imageSize: CGSize,
@@ -348,7 +373,9 @@ final class BrickClassificationPipeline {
               let cropped = cgImage.cropping(to: pixelRect) else { return nil }
 
         // Color analysis
-        let (dominantColor, histogram) = analyzeColor(cropped, gains: gains)
+        // Color from the crop's interior with the local surface (sampled from
+        // the crop's own border) excluded, classified against the LEGO palette.
+        let (dominantColor, histogram) = regionColor(cropped, gains: gains)
 
         guard Self.colorFamily(for: dominantColor) != backgroundFamily else { return nil }
 
@@ -408,6 +435,57 @@ final class BrickClassificationPipeline {
             shapeConfidence: shapeConfidence,
             colorConfidence: colorConfidence,
             colorHistogram: histogram
+        )
+    }
+
+    // MARK: - Foreground-blob classification
+
+    /// Classify one foreground blob. Color uses only the blob's own pixels;
+    /// shape uses the blob's rotation-invariant (oriented) extents in pixels.
+    func classifyComponent(
+        _ component: BrickForegroundSegmenter.Component,
+        in segmentation: BrickForegroundSegmenter.Result,
+        cgImage: CGImage,
+        imageSize: CGSize
+    ) -> BrickDetection? {
+        let pixelRect = component.pixelBox.integral.intersection(CGRect(origin: .zero, size: imageSize))
+        guard pixelRect.width > 5, pixelRect.height > 5,
+              let cropped = cgImage.cropping(to: pixelRect),
+              let colorResult = BrickColorClassifier.classify(rgbSamples: segmentation.rgbSamples(for: component))
+        else { return nil }
+
+        let studInfo = useStudPatternForBlobs
+            ? detectStudPattern(in: cropped)
+            : StudInfo(studCount: 0, studPattern: (0, 0), hasStuds: false)
+        let aspectRatio = CGFloat(component.orientedLength / max(component.orientedWidth, 1))
+        let box = component.normalizedBox
+        let (category, dimensions, baseName) = classifyShape(
+            aspectRatio: aspectRatio,
+            area: box.width * box.height,
+            studInfo: studInfo,
+            regionSize: pixelRect.size,
+            imageSize: imageSize
+        )
+        let match = catalog.findBestMatch(category: category, dimensions: dimensions, color: colorResult.color)
+
+        var shapeConfidence: Float = 0.35
+        if studInfo.studCount > 0 { shapeConfidence += 0.2 }
+        if match != nil { shapeConfidence += 0.15 }
+        shapeConfidence = min(shapeConfidence, 0.9)
+        let colorConfidence = min(0.98, max(0.05, 0.5 + 0.5 * colorResult.confidence))
+
+        return BrickDetection(
+            boundingBox: box,
+            pixelRect: pixelRect,
+            partNumber: match?.partNumber ?? "unknown",
+            name: match?.name ?? baseName,
+            category: match?.category ?? category,
+            color: colorResult.color,
+            dimensions: dimensions,
+            confidence: min(0.95, 0.4 + 0.3 * shapeConfidence + 0.3 * colorConfidence),
+            shapeConfidence: shapeConfidence,
+            colorConfidence: colorConfidence,
+            colorHistogram: colorResult.histogram
         )
     }
 
@@ -608,6 +686,65 @@ final class BrickClassificationPipeline {
 
     // MARK: - Color Analysis
 
+    /// Palette color of the object inside a box crop. The crop's 2-pixel border
+    /// ring (at 32×32) stands in for the surface around the brick: interior
+    /// pixels close to a substantial ring cluster are dropped as background, the
+    /// rest go to `BrickColorClassifier`. If almost nothing survives (the brick
+    /// fills the box), the whole interior is used.
+    func regionColor(_ cgImage: CGImage, gains: WhiteBalanceGains = .identity) -> (LegoColor, [LegoColor: Float]) {
+        let n = 32
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        let drew: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(
+                data: buf.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: n, height: n))
+            return true
+        }
+        guard drew else { return analyzeColor(cgImage, gains: gains) }
+
+        var rgb: [(CGFloat, CGFloat, CGFloat)] = []
+        var lab: [BrickColorClassifier.Lab] = []
+        rgb.reserveCapacity(n * n)
+        lab.reserveCapacity(n * n)
+        for i in 0..<(n * n) {
+            let c = IlluminationNormalizer.apply(
+                gains, r: CGFloat(px[i * 4]) / 255, g: CGFloat(px[i * 4 + 1]) / 255, b: CGFloat(px[i * 4 + 2]) / 255
+            )
+            rgb.append(c)
+            lab.append(BrickColorClassifier.lab(r: Double(c.0), g: Double(c.1), b: Double(c.2)))
+        }
+        let ring = 2
+        var ringPoints: [(Double, Double, Double)] = []
+        var interior: [Int] = []
+        let margin = Int(Double(n) * 0.15)
+        for y in 0..<n {
+            for x in 0..<n {
+                let i = y * n + x
+                if x < ring || y < ring || x >= n - ring || y >= n - ring {
+                    ringPoints.append((lab[i].l, lab[i].a, lab[i].b))
+                } else if x >= margin, y >= margin, x < n - margin, y < n - margin {
+                    interior.append(i)
+                }
+            }
+        }
+        let surface = BrickForegroundSegmenter.kMeans(ringPoints, k: 2).filter { $0.weight >= 0.35 }
+        let kept = interior.filter { i in
+            !surface.contains { c in
+                let dl = (lab[i].l - c.mean.0) * 0.5, da = lab[i].a - c.mean.1, db = lab[i].b - c.mean.2
+                return (dl * dl + da * da + db * db).squareRoot() < 12
+            }
+        }
+        let use = kept.count >= interior.count / 7 ? kept : interior
+        guard let result = BrickColorClassifier.classify(rgbSamples: use.map { rgb[$0] }) else {
+            return analyzeColor(cgImage, gains: gains)
+        }
+        return (result.color, result.histogram)
+    }
+
     private func analyzeColor(_ cgImage: CGImage, gains: WhiteBalanceGains = .identity) -> (LegoColor, [LegoColor: Float]) {
         // Sample multiple points for a histogram
         let sampleSize = 8
@@ -652,7 +789,7 @@ final class BrickClassificationPipeline {
     }
 
     /// Classify RGB to LEGO color using HSL color space for better accuracy
-    private func classifyColorHSL(r: CGFloat, g: CGFloat, b: CGFloat) -> LegoColor {
+    func classifyColorHSL(r: CGFloat, g: CGFloat, b: CGFloat) -> LegoColor {
         let maxC = max(r, g, b)
         let minC = min(r, g, b)
         let delta = maxC - minC
@@ -739,12 +876,12 @@ final class BrickClassificationPipeline {
 
     // MARK: - Grid Fallback
 
-    private enum ColorFamily: Hashable {
+    enum ColorFamily: Hashable {
         case red, orange, yellow, green, blue, purple, pink
         case darkNeutral, lightNeutral, transparent
     }
 
-    private static func colorFamily(for color: LegoColor) -> ColorFamily {
+    static func colorFamily(for color: LegoColor) -> ColorFamily {
         switch color {
         case .red, .darkRed: return .red
         case .orange, .brown, .tan: return .orange
@@ -759,7 +896,7 @@ final class BrickClassificationPipeline {
         }
     }
 
-    private func estimateBackgroundFamily(
+    func estimateBackgroundFamily(
         in cgImage: CGImage,
         gains: WhiteBalanceGains
     ) -> ColorFamily? {

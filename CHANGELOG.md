@@ -160,6 +160,15 @@ is `CURRENT_PROJECT_VERSION`.
   card (filled/empty square grid for clues used, win streak, and score) via the
   standard share sheet. `PuzzleEngine.shareText(for:)`.
 
+- **Brick pile scanner: table removal and real LEGO colors.** Detected bricks
+  are separated from the table with a CIELAB background model (a tan table no
+  longer reads as red, a brown brick on wood is now found), colors are matched
+  to the LEGO palette instead of hand-written HSL rules, and one failing Vision
+  request no longer discards the others. In Assisted mode each detected brick
+  is also sent to Brickognize for a real part ID. Synthetic benchmark: 87.5% of
+  bricks found at 97.6% precision, color 78% (was 61%); exact part ID remains
+  about 12% offline.
+
 ### Fixed
 
 - Stale `BuildPuzzle.canRevealMore` test updated for the visual reveal grid.

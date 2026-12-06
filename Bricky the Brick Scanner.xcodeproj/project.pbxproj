@@ -13,6 +13,8 @@
 		04C452E195B06060AC82EBF4 /* LDrawColorMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B86874852D5B48B3807DEF9 /* LDrawColorMap.swift */; };
 		05377A8DA04EE7EBB0D73A7C /* MinifigurePartClassifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49447E4BE19517E0C82FC57 /* MinifigurePartClassifierTests.swift */; };
 		0573FDFCB9802582B0B2FA83 /* BrickCorrectionRerankerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03275461757F13C9197C6B5 /* BrickCorrectionRerankerTests.swift */; };
+		D3D399FCBE288BE8AEE38827 /* BrickScannerAccuracyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC11C53013622529CDBD0BA /* BrickScannerAccuracyTests.swift */; };
+		85E3E6C7941E9AFDE8447C94 /* BrickScannerBenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E7D595EDE45CE4EBA95CAB /* BrickScannerBenchmarkTests.swift */; };
 		0574D530F5B65F1CE1AB6F71 /* BuildSuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4E25FB64DBA81C66E90F86 /* BuildSuggestionsView.swift */; };
 		07537A8D1F4D7AA4E51B2589 /* CorrectionLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBF551B07D7C9FEE159BD34 /* CorrectionLogger.swift */; };
 		08D9E052EE1EBB6227F3E7D3 /* ScanSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 341503AC5A0E9408BBCF3F91 /* ScanSettings.swift */; };
@@ -57,6 +59,9 @@
 		21B2DE9D9C7FCF1E0BB32127 /* MosaicGeneratorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815403900D6C26B4CBBAD13B /* MosaicGeneratorView.swift */; };
 		22184BDF590C6B08A3FBD539 /* SprintJCommunityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AC6B3E9E9AAC132713F85AB /* SprintJCommunityTests.swift */; };
 		262C845E1BBE97DCDFBABB2C /* BrickClassificationPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAB64811A197ABCF1D3C1F4 /* BrickClassificationPipeline.swift */; };
+		2BC9E58F1B9C5977AEE31787 /* AssistedBrickRefiner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3ECD13241DB03B6D8E3B07 /* AssistedBrickRefiner.swift */; };
+		0A03BBA437E853051819F1BA /* BrickForegroundSegmenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B6F7890FD5E66822DE2713 /* BrickForegroundSegmenter.swift */; };
+		FE8707D84284D229940DF5D4 /* BrickColorClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832AA74CD076C964E8DCD0F2 /* BrickColorClassifier.swift */; };
 		26ECD23D1D4979068E44B813 /* IlluminationNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16519C21D7546A3142B2477F /* IlluminationNormalizerTests.swift */; };
 		277EA536808369FADD7468E6 /* ScanAutoStopMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A363F7355521EB78CF0886A /* ScanAutoStopMonitor.swift */; };
 		278B21965B3DB12DC774A0B1 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83531232B8BF9A9B795E914 /* OnboardingView.swift */; };
@@ -503,6 +508,9 @@
 		1F4E25FB64DBA81C66E90F86 /* BuildSuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildSuggestionsView.swift; sourceTree = "<group>"; };
 		1F90204EE4194D35F7FBE42D /* MinifigureIdentificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinifigureIdentificationService.swift; sourceTree = "<group>"; };
 		1FAB64811A197ABCF1D3C1F4 /* BrickClassificationPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrickClassificationPipeline.swift; sourceTree = "<group>"; };
+		3D3ECD13241DB03B6D8E3B07 /* AssistedBrickRefiner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssistedBrickRefiner.swift; sourceTree = "<group>"; };
+		11B6F7890FD5E66822DE2713 /* BrickForegroundSegmenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BrickForegroundSegmenter.swift; sourceTree = "<group>"; };
+		832AA74CD076C964E8DCD0F2 /* BrickColorClassifier.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BrickColorClassifier.swift; sourceTree = "<group>"; };
 		21E8CE05EE2EE49A13C94740 /* MinifigImages */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinifigImages; path = Bricky/Resources/MinifigImages; sourceTree = SOURCE_ROOT; };
 		223D25FC8EFB4FB6EAF2BFC5 /* MinifigureConfirmationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinifigureConfirmationSheet.swift; sourceTree = "<group>"; };
 		22C76BB0F38AA438015B7F7A /* buildmodel_minideskchair.ldr */ = {isa = PBXFileReference; includeInIndex = 1; path = buildmodel_minideskchair.ldr; sourceTree = "<group>"; };
@@ -792,6 +800,8 @@
 		CF55E3F430CE9A1DBD908A1D /* BrickGeometryGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrickGeometryGenerator.swift; sourceTree = "<group>"; };
 		CF78302B65C7B523FB3CCD26 /* buildmodel_heart.ldr */ = {isa = PBXFileReference; includeInIndex = 1; path = buildmodel_heart.ldr; sourceTree = "<group>"; };
 		D03275461757F13C9197C6B5 /* BrickCorrectionRerankerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BrickCorrectionRerankerTests.swift; sourceTree = "<group>"; };
+		8BC11C53013622529CDBD0BA /* BrickScannerAccuracyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BrickScannerAccuracyTests.swift; sourceTree = "<group>"; };
+		53E7D595EDE45CE4EBA95CAB /* BrickScannerBenchmarkTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BrickScannerBenchmarkTests.swift; sourceTree = "<group>"; };
 		D046FE7B968B7489D4F87C65 /* MinifigureIdentificationService+TorsoSignature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MinifigureIdentificationService+TorsoSignature.swift"; sourceTree = "<group>"; };
 		D11C8A0F0AB126A3FC62A2A4 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		D194F1D3ACC63AE3BEFE5862 /* model.ldr */ = {isa = PBXFileReference; lastKnownFileType = text; path = model.ldr; sourceTree = "<group>"; };
@@ -1003,6 +1013,9 @@
 				39039D53E43A8F204D147F0A /* AuthenticationService.swift */,
 				AC0D1E1ED3B6A11AA4F8745F /* AccountDeletionService.swift */,
 				1FAB64811A197ABCF1D3C1F4 /* BrickClassificationPipeline.swift */,
+				3D3ECD13241DB03B6D8E3B07 /* AssistedBrickRefiner.swift */,
+				11B6F7890FD5E66822DE2713 /* BrickForegroundSegmenter.swift */,
+				832AA74CD076C964E8DCD0F2 /* BrickColorClassifier.swift */,
 				CF55E3F430CE9A1DBD908A1D /* BrickGeometryGenerator.swift */,
 				70ADD39D0E814FA533C4AB7D /* BrickLinkColorMap.swift */,
 				06F6129A14CE15B1121EE20A /* BrickLinkService.swift */,
@@ -1342,6 +1355,8 @@
 				16519C21D7546A3142B2477F /* IlluminationNormalizerTests.swift */,
 				AB6B58254E46FA6B6811F606 /* BrickCorrectionStoreTests.swift */,
 				D03275461757F13C9197C6B5 /* BrickCorrectionRerankerTests.swift */,
+				8BC11C53013622529CDBD0BA /* BrickScannerAccuracyTests.swift */,
+				53E7D595EDE45CE4EBA95CAB /* BrickScannerBenchmarkTests.swift */,
 				34A7D3198009551B9D02829B /* VerificationReliabilityStoreTests.swift */,
 				CD357232C3EEBBC092F308F9 /* ContributionUploadQueueTests.swift */,
 				4FB8E035421AAA7A0392A8D6 /* CorrectionIndexServiceTests.swift */,
@@ -1683,6 +1698,9 @@
 				4CB46EA18E72ACD86CF57340 /* AuthenticationService.swift in Sources */,
 				BC0D1E1ED58D0605A4243D0E /* AccountDeletionService.swift in Sources */,
 				262C845E1BBE97DCDFBABB2C /* BrickClassificationPipeline.swift in Sources */,
+				2BC9E58F1B9C5977AEE31787 /* AssistedBrickRefiner.swift in Sources */,
+				0A03BBA437E853051819F1BA /* BrickForegroundSegmenter.swift in Sources */,
+				FE8707D84284D229940DF5D4 /* BrickColorClassifier.swift in Sources */,
 				DB22ADDD7FE0D4DC10D737AB /* BrickGeometryGenerator.swift in Sources */,
 				7711F2AB0635E299F332B979 /* BrickLinkColorMap.swift in Sources */,
 				A2CB46692366042DFA24D41E /* BrickLinkService.swift in Sources */,
@@ -2041,6 +2059,8 @@
 				26ECD23D1D4979068E44B813 /* IlluminationNormalizerTests.swift in Sources */,
 				70BD93F0945882AB67AD8CE6 /* BrickCorrectionStoreTests.swift in Sources */,
 				0573FDFCB9802582B0B2FA83 /* BrickCorrectionRerankerTests.swift in Sources */,
+				D3D399FCBE288BE8AEE38827 /* BrickScannerAccuracyTests.swift in Sources */,
+				85E3E6C7941E9AFDE8447C94 /* BrickScannerBenchmarkTests.swift in Sources */,
 				8C7590FAC7CA1FC09C32F2D6 /* VerificationReliabilityStoreTests.swift in Sources */,
 				D9830A171292171A5BAA34ED /* ContributionUploadQueueTests.swift in Sources */,
 				F460024E481DCECB13FAC3C0 /* CorrectionIndexServiceTests.swift in Sources */,
