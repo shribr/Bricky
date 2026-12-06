@@ -1,3 +1,6 @@
+# Agent worktrees
+.claude/worktrees/
+
 # Xcode
 build/
 DerivedData/
