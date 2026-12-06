@@ -77,6 +77,7 @@ struct BuildDetailView: View {
             NavigationStack {
                 ShareBuildSuggestionView(suggestion: suggestion)
             }
+            .requiresCommunityTerms()
         }
         .sheet(isPresented: $showBuildStepViewer) {
             BuildStepViewer(project: suggestion.project)

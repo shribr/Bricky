@@ -9,6 +9,20 @@ struct CommentsView: View {
     @State private var newCommentText = ""
     @State private var isLoading = true
     @State private var isSending = false
+    @State private var sendError: String?
+    @State private var commentToReport: Comment?
+    @State private var commentAuthorToBlock: Comment?
+    @ObservedObject private var safety = CommunitySafetyStore.shared
+
+    /// Comments visible to this user: not from blocked users, not reported by
+    /// them, and not objectionable.
+    private var visibleComments: [Comment] {
+        let me = authService.userIdentifier
+        return comments.filter {
+            $0.authorId == me
+                || safety.shouldShow(contentId: $0.id, authorId: $0.authorId, texts: [$0.text, $0.authorName])
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -17,8 +31,8 @@ struct CommentsView: View {
                     .foregroundStyle(Color.legoRed)
                 Text("Comments")
                     .font(.headline)
-                if !comments.isEmpty {
-                    Text("(\(comments.count))")
+                if !visibleComments.isEmpty {
+                    Text("(\(visibleComments.count))")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -29,20 +43,22 @@ struct CommentsView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-            } else if comments.isEmpty {
+            } else if visibleComments.isEmpty {
                 Text("No comments yet. Be the first!")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
             } else {
-                ForEach(comments) { comment in
+                ForEach(visibleComments) { comment in
                     CommentRow(
                         comment: comment,
                         canDelete: comment.authorId == authService.userIdentifier,
                         onDelete: {
                             Task { await deleteComment(comment) }
-                        }
+                        },
+                        onReport: { commentToReport = comment },
+                        onBlock: { commentAuthorToBlock = comment }
                     )
                 }
             }
@@ -58,9 +74,28 @@ struct CommentsView: View {
         .task {
             await loadComments()
         }
+        .sheet(item: $commentToReport) { comment in
+            ReportContentSheet(contentType: "comment", contentId: comment.id, authorId: comment.authorId)
+        }
+        .confirmationDialog(
+            "Block this user?",
+            isPresented: Binding(
+                get: { commentAuthorToBlock != nil },
+                set: { if !$0 { commentAuthorToBlock = nil } }),
+            titleVisibility: .visible,
+            presenting: commentAuthorToBlock
+        ) { comment in
+            Button("Block \(comment.authorName)", role: .destructive) {
+                safety.block(userId: comment.authorId)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("You won't see their posts or comments anymore.")
+        }
     }
 
     private var commentInput: some View {
+        VStack(alignment: .leading, spacing: 4) {
         HStack(spacing: 8) {
             TextField("Add a comment...", text: $newCommentText, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
@@ -79,6 +114,10 @@ struct CommentsView: View {
             }
             .disabled(newCommentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSending)
         }
+            if let sendError {
+                Text(sendError).font(.caption).foregroundStyle(.red)
+            }
+        }
     }
 
     private func loadComments() async {
@@ -91,12 +130,13 @@ struct CommentsView: View {
         guard !text.isEmpty else { return }
 
         isSending = true
+        sendError = nil
         do {
             try await communityService.addComment(postId: postId, text: text)
             newCommentText = ""
             await loadComments()
         } catch {
-            // Comment failed silently
+            sendError = error.localizedDescription
         }
         isSending = false
     }
@@ -116,6 +156,8 @@ struct CommentRow: View {
     let comment: Comment
     let canDelete: Bool
     let onDelete: () -> Void
+    var onReport: () -> Void = {}
+    var onBlock: () -> Void = {}
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -148,6 +190,17 @@ struct CommentRow: View {
                         .foregroundStyle(.red)
                 }
                 .buttonStyle(.plain)
+            } else {
+                Menu {
+                    Button { onReport() } label: { Label("Report Comment", systemImage: "flag") }
+                    Button(role: .destructive) { onBlock() } label: { Label("Block User", systemImage: "hand.raised") }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 28, minHeight: 28)
+                }
+                .accessibilityLabel("Comment options")
             }
         }
         .padding(.vertical, 4)

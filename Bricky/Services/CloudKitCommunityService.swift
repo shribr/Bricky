@@ -19,6 +19,7 @@ final class CloudKitCommunityService: ObservableObject {
     static let likeRecordType = "PostLike"
     static let commentRecordType = "Comment"
     static let followRecordType = "Follow"
+    static let reportRecordType = "ContentReport"
 
     private init() {}
 
@@ -50,6 +51,7 @@ final class CloudKitCommunityService: ObservableObject {
     }
 
     func saveProfile(_ profile: UserProfile) async throws {
+        try await requireSafeToPublish(profile.username, profile.displayName, profile.bio)
         let recordId = CKRecord.ID(recordName: "profile_\(profile.id)")
         let record: CKRecord
         do {
@@ -143,6 +145,7 @@ final class CloudKitCommunityService: ObservableObject {
     }
 
     func createPost(_ post: CommunityPost) async throws {
+        try await requireSafeToPublish(post.projectName, post.caption, post.authorName)
         let record = CKRecord(recordType: Self.postRecordType, recordID: CKRecord.ID(recordName: post.id))
         record["authorId"] = post.authorId
         record["authorName"] = post.authorName
@@ -189,6 +192,7 @@ final class CloudKitCommunityService: ObservableObject {
     /// as author and creation date are preserved. The current like/comment
     /// counts on the server record are left untouched.
     func updatePost(_ post: CommunityPost) async throws {
+        try await requireSafeToPublish(post.projectName, post.caption)
         let recordId = CKRecord.ID(recordName: post.id)
         let record = try await publicDB.record(for: recordId)
 
@@ -357,6 +361,45 @@ final class CloudKitCommunityService: ObservableObject {
         )
     }
 
+    // MARK: - Safety (App Review guideline 1.2)
+
+    /// Every publish path funnels through here: the user must have accepted the
+    /// Community Guidelines and the text must pass the objectionable-content filter.
+    private func requireSafeToPublish(_ texts: String...) async throws {
+        guard await CommunitySafetyStore.shared.hasAcceptedTerms else { throw CommunityError.termsNotAccepted }
+        for text in texts where ContentModerator.isObjectionable(text) {
+            throw CommunityError.objectionableContent
+        }
+    }
+
+    /// Files a report for moderator review (target: act within 24 hours) and
+    /// hides the content from the reporter immediately. Reports are stored as
+    /// `ContentReport` records in the public database.
+    func report(
+        contentType: String,
+        contentId: String,
+        authorId: String,
+        reason: ReportReason,
+        details: String = ""
+    ) async throws {
+        guard let reporterId = AuthenticationService.shared.userIdentifier else { return }
+        // Hide first: the reporter never has to keep looking at it, even offline.
+        await CommunitySafetyStore.shared.hide(contentId: contentId)
+
+        let record = CKRecord(
+            recordType: Self.reportRecordType,
+            recordID: CKRecord.ID(recordName: "report_\(contentId)_\(reporterId)"))
+        record["contentType"] = contentType
+        record["contentId"] = contentId
+        record["authorId"] = authorId
+        record["reporterId"] = reporterId
+        record["reason"] = reason.rawValue
+        record["details"] = String(details.prefix(500))
+        record["status"] = "open"
+        record["createdAt"] = Date()
+        try await publicDB.save(record)
+    }
+
     // MARK: - Comments
 
     func fetchComments(for postId: String) async -> [Comment] {
@@ -376,6 +419,7 @@ final class CloudKitCommunityService: ObservableObject {
     }
 
     func addComment(postId: String, text: String) async throws {
+        try await requireSafeToPublish(text)
         guard let userId = AuthenticationService.shared.userIdentifier else { return }
         let authorName = userProfile?.username ?? AuthenticationService.shared.displayName ?? "Builder"
         let authorAvatar = userProfile?.avatarSystemName ?? "person.crop.circle.fill"
